@@ -2,7 +2,7 @@
 
 Local-first agent platform: phone LiteRT and PC llama/litert-lm without requiring each other.
 
-Current workspace line: **0.2.0** (root `package.json`). The Release workflow syncs artifact names from the tag (`v0.7.0` → `ctrl-0.7.0-…`). Published tags on `origin`: **`v0.2.0`**, **`v0.3.0`**, **`v0.4.0`**, **`v0.5.0`** (APK incomplete), **`v0.5.1`**, **`v0.6.0`**, **`v0.7.0`**. Optional next feature tag: **`v0.8.0`** (semantic rerank — not pushed yet). Soak rows 1–6 in [`soak-v0.md`](soak-v0.md) stay pending on hardware; cutting a feature tag does **not** mark them pass.
+Current workspace line: **0.2.0** (root `package.json`). The Release workflow syncs artifact names from the tag (`v0.8.0` → `ctrl-0.8.0-…`). Published tags on `origin`: **`v0.2.0`**, **`v0.3.0`**, **`v0.4.0`**, **`v0.5.0`** (APK incomplete), **`v0.5.1`**, **`v0.6.0`**, **`v0.7.0`**, **`v0.8.0`**. Soak rows 1–6 in [`soak-v0.md`](soak-v0.md) stay pending on hardware; cutting a feature tag does **not** mark them pass.
 
 1. **Phone** — Install the APK → Model setup → download/import `.litertlm` into the catalog → pick active → Load → chat **On this phone** (PC optional). One resident engine (replace-to-switch); no phone GGUF runner.
 2. **Desktop** — Install the Windows build → Host → local models → detect / fetch → start → use → chat offline from cloud.
@@ -73,12 +73,12 @@ git tag -a v0.7.0 -m "ctrl v0.7.0 — phone multi-path LiteRT catalog (replace-t
 git push origin v0.7.0
 ```
 
-## Tag recipe — `v0.8.0` (semantic rerank) — not pushed
+## Tag recipe — `v0.8.0` (semantic rerank) — published
 
-Ship story: optional cross-encoder second stage after hybrid RRF / vector retrieval. Set `CTRL_RERANK=llama|litert|http` (default `off` keeps today’s order). Cohere-style `/v1/rerank`; failures degrade to pre-rerank ranking. Explicit FTS mode never reranks. Status on `GET /api/v1/embeddings` → `rerank`. Soak rows 1–6 stay independent. Do **not** push until the merge is on `main` and you want Release assets.
+Already on `origin` at the semantic-rerank merge (#43). Ship story: optional cross-encoder second stage after hybrid RRF / vector retrieval. Set `CTRL_RERANK=llama|litert|http` (default `off` keeps today’s order). Cohere-style `/v1/rerank`; failures degrade to pre-rerank ranking. Explicit FTS mode never reranks. Status on `GET /api/v1/embeddings` → `rerank`. Soak rows 1–6 stay independent. Release assets include `ctrl-0.8.0-android-release.apk` when the Release workflow finishes.
 
 ```bash
-# on main, clean tree, after merge:
+# on main, clean tree (already cut — keep for reference):
 git checkout main
 git pull origin main
 git tag -a v0.8.0 -m "ctrl v0.8.0 — optional semantic rerank after hybrid RRF"
