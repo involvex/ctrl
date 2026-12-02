@@ -26,6 +26,30 @@ export const embeddingConfigSchema = z.object({
 
 export type EmbeddingConfig = z.infer<typeof embeddingConfigSchema>;
 
+/**
+ * Cross-encoder rerank backends (second stage after RRF / vector retrieval).
+ * - `off`    – no rerank (default; keeps retrieval order)
+ * - `llama`  – llama-server-compatible `/v1/rerank`
+ * - `litert` – litert-lm-compatible `/v1/rerank`
+ * - `http`   – arbitrary Cohere-style host (`CTRL_RERANK_BASE_URL` required)
+ */
+export const rerankProviderIdSchema = z.enum([
+  'off',
+  'llama',
+  'litert',
+  'http',
+]);
+
+export type RerankProviderId = z.infer<typeof rerankProviderIdSchema>;
+
+export const rerankStatusSchema = z.object({
+  enabled: z.boolean(),
+  provider: rerankProviderIdSchema,
+  model: z.string(),
+});
+
+export type RerankStatus = z.infer<typeof rerankStatusSchema>;
+
 export const embeddingStatusSchema = z.object({
   provider: embeddingProviderIdSchema,
   model: z.string(),
@@ -35,6 +59,8 @@ export const embeddingStatusSchema = z.object({
   indexedChunks: z.number().int().nonnegative(),
   totalChunks: z.number().int().nonnegative(),
   hint: z.string().optional(),
+  /** Second-stage cross-encoder status (default off). */
+  rerank: rerankStatusSchema.optional(),
 });
 
 export type EmbeddingStatus = z.infer<typeof embeddingStatusSchema>;
@@ -50,4 +76,28 @@ export interface Embedder {
   /** Nominal dimensions. Stored vectors may differ for remote providers. */
   readonly dims: number;
   embed(texts: string[], ctx?: EmbeddingContext): Promise<number[][]>;
+}
+
+export type RerankResult = {
+  /** Index into the documents array passed to `rerank`. */
+  index: number;
+  /** Higher is better. */
+  score: number;
+};
+
+export type RerankContext = {
+  signal?: AbortSignal;
+  /** Max results to return (defaults to documents.length). */
+  topN?: number;
+};
+
+/** Cross-encoder rerank contract for knowledge second-stage ranking. */
+export interface Reranker {
+  readonly id: Exclude<RerankProviderId, 'off'>;
+  readonly model: string;
+  rerank(
+    query: string,
+    documents: string[],
+    ctx?: RerankContext
+  ): Promise<RerankResult[]>;
 }

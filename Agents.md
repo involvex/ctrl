@@ -238,6 +238,8 @@ Key environment variables (see full list in codebase):
 - `CTRL_LLAMA_BIN` - Path to llama-server sidecar
 - `CTRL_EMBEDDINGS` - Knowledge embedder: `hash` (default), `openai`, `llama`, `litert`, `off`
 - `CTRL_EMBEDDINGS_MODEL`, `CTRL_EMBEDDINGS_DIM`, `CTRL_EMBEDDINGS_BASE_URL`, `CTRL_EMBEDDINGS_API_KEY` - Embedder overrides
+- `CTRL_RERANK` - Knowledge second-stage rerank: `off` (default), `llama`, `litert`, `http`
+- `CTRL_RERANK_MODEL`, `CTRL_RERANK_BASE_URL`, `CTRL_RERANK_API_KEY`, `CTRL_RERANK_PATH` - Reranker overrides (`http` requires base URL; path default `/rerank`)
 - `BASE_URL` - For contract tests
 
 ## Quick Reference
@@ -252,7 +254,7 @@ Key environment variables (see full list in codebase):
 
 ## Current work
 
-See [ROADMAP.md](ROADMAP.md). `## Now` is empty. `v0.7.0` is cut (phone LiteRT catalog); soak rows 1–6 stay operator hardware; pick from Later for new code.
+See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Semantic rerank (slice 35 / `v0.8.0` recipe) is implemented; tag not pushed. Soak rows 1–6 stay operator hardware; pick from Later for new code.
 
 ## Learned preferences
 
@@ -261,10 +263,11 @@ See [ROADMAP.md](ROADMAP.md). `## Now` is empty. `v0.7.0` is cut (phone LiteRT c
 
 ## Learned workspace facts
 
-- Phases 0–8 and slices 10–34 are shipped; living backlog is `ROADMAP.md`.
+- Phases 0–8 and slices 10–35 are shipped; living backlog is `ROADMAP.md`.
 - Root version is still `0.2.0` in git; Release workflow syncs from the tag. Desktop packaging is still `0.0.1` until a tag cut.
-- Published tags on origin: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`.
+- Published tags on origin: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`. `v0.8.0` recipe exists (semantic rerank); not pushed.
 - Phone LiteRT: app-owned multi-path `.litertlm` catalog + replace-to-switch; still one resident engine; no phone GGUF.
+- Knowledge hybrid search keeps RRF; optional cross-encoder via `CTRL_RERANK` (default off).
 - Packages `ctrl-space`, `ctrl-l`, and `ctrl-comma` are named in the plan but not on disk yet.
 - Soak rows 1–6 in `docs/soak-v0.md` are hardware-only; optional `v0.2.1` stays soak-gated and is independent of feature tags.
 

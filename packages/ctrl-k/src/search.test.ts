@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { Embedder } from '@involvex/ctrl-s';
+import type { Embedder, Reranker } from '@involvex/ctrl-s';
 import { KnowledgeStore, Store, openDatabase } from '@involvex/ctrl-z';
 import { reindexWorkspaceVectors } from './embed';
 import {
@@ -89,8 +89,8 @@ describe('buildSnippet', () => {
     const content = `${'filler '.repeat(60)}coolant pump ${'tail '.repeat(60)}`;
     const snippet = buildSnippet(content, 'pump');
     expect(snippet).toContain('coolant');
-    expect(snippet.startsWith('.')).toBe(true);
-    expect(snippet.endsWith('.')).toBe(true);
+    expect(snippet.startsWith('…')).toBe(true);
+    expect(snippet.endsWith('…')).toBe(true);
   });
 
   test('returns the whole chunk when it is short', () => {
@@ -161,5 +161,99 @@ describe('searchKnowledgeHybrid', () => {
       { mode: 'vector' }
     );
     expect(hits).toEqual([]);
+  });
+
+  test('stub reranker can flip the top vector hit', async () => {
+    const { knowledge, workspaceId } = fixture();
+    await reindexWorkspaceVectors(knowledge, embedder, workspaceId);
+
+    // Query spans both chunks so the candidate window has ≥2 hits.
+    const baseline = await searchKnowledgeHybrid(
+      knowledge,
+      embedder,
+      workspaceId,
+      'coolant moss',
+      { mode: 'vector', limit: 10, reranker: null }
+    );
+    expect(baseline.length).toBeGreaterThan(1);
+    const baselineTop = baseline[0]!.chunkId;
+
+    const flip: Reranker = {
+      id: 'http',
+      model: 'stub-flip',
+      rerank: (_query, documents) => {
+        // Prefer later documents (higher index) so the baseline top is displaced.
+        const ranked: Array<{ index: number; score: number }> = [];
+        for (let index = documents.length - 1; index >= 0; index -= 1) {
+          ranked.push({ index, score: index });
+        }
+        return Promise.resolve(ranked);
+      },
+    };
+
+    const flipped = await searchKnowledgeHybrid(
+      knowledge,
+      embedder,
+      workspaceId,
+      'coolant moss',
+      { mode: 'vector', limit: 10, reranker: flip }
+    );
+    expect(flipped.length).toBeGreaterThan(0);
+    expect(flipped[0]!.chunkId).not.toBe(baselineTop);
+    expect(flipped[0]!.rerankScore).toBeDefined();
+    expect(flipped[0]!.source).toBe('vector');
+  });
+
+  test('throwing reranker keeps prior hybrid order', async () => {
+    const { knowledge, workspaceId } = fixture();
+    await reindexWorkspaceVectors(knowledge, embedder, workspaceId);
+
+    const baseline = await searchKnowledgeHybrid(
+      knowledge,
+      embedder,
+      workspaceId,
+      'pump',
+      { mode: 'hybrid', limit: 10 }
+    );
+
+    const boom: Reranker = {
+      id: 'llama',
+      model: 'stub-boom',
+      rerank: () => Promise.reject(new Error('rerank offline')),
+    };
+
+    const degraded = await searchKnowledgeHybrid(
+      knowledge,
+      embedder,
+      workspaceId,
+      'pump',
+      { mode: 'hybrid', limit: 10, reranker: boom }
+    );
+    expect(degraded.map((h) => h.chunkId)).toEqual(
+      baseline.map((h) => h.chunkId)
+    );
+    expect(degraded.every((h) => h.rerankScore === undefined)).toBe(true);
+  });
+
+  test('explicit fts mode never calls the reranker', async () => {
+    const { knowledge, workspaceId } = fixture();
+    let called = 0;
+    const spy: Reranker = {
+      id: 'http',
+      model: 'spy',
+      rerank: () => {
+        called += 1;
+        return Promise.resolve([]);
+      },
+    };
+    const hits = await searchKnowledgeHybrid(
+      knowledge,
+      embedder,
+      workspaceId,
+      'coolant',
+      { mode: 'fts', limit: 5, reranker: spy }
+    );
+    expect(hits.length).toBeGreaterThan(0);
+    expect(called).toBe(0);
   });
 });

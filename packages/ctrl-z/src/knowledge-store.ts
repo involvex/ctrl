@@ -464,6 +464,56 @@ export class KnowledgeStore {
   }
 
   /**
+   * Fetch capped chunk text for rerank passages.
+   * Skips soft-deleted attachments. Missing ids are omitted.
+   */
+  listChunkContents(
+    workspaceId: string,
+    chunkIds: string[],
+    opts: { maxChars?: number } = {}
+  ): Map<string, string> {
+    const out = new Map<string, string>();
+    if (chunkIds.length === 0) {
+      return out;
+    }
+    const maxChars = opts.maxChars ?? 1500;
+    // Deduplicate while preserving first-seen order for stable IN lists.
+    const unique: string[] = [];
+    const seen = new Set<string>();
+    for (const id of chunkIds) {
+      if (seen.has(id)) {
+        continue;
+      }
+      seen.add(id);
+      unique.push(id);
+    }
+    // Batch to stay under SQLite variable limits.
+    const BATCH = 64;
+    for (let offset = 0; offset < unique.length; offset += BATCH) {
+      const batch = unique.slice(offset, offset + BATCH);
+      const placeholders = batch.map(() => '?').join(', ');
+      const rows = this.db
+        .query<{ id: string; content: string }, string[]>(
+          `SELECT c.id AS id, c.content AS content
+           FROM knowledge_chunks c
+           JOIN attachments a ON a.id = c.attachment_id
+           WHERE c.workspace_id = ? AND a.deleted_at IS NULL
+             AND c.id IN (${placeholders})`
+        )
+        .all(workspaceId, ...batch);
+      for (const row of rows) {
+        out.set(
+          row.id,
+          row.content.length > maxChars
+            ? row.content.slice(0, maxChars)
+            : row.content
+        );
+      }
+    }
+    return out;
+  }
+
+  /**
    * List chunks with source filename for client append-only sync.
    * Caps content length to the attachment text schema limit.
    */

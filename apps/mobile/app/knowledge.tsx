@@ -262,9 +262,15 @@ export default function KnowledgeScreen() {
         <Text style={styles.meta}>
           {paired
             ? embeddingStatus
-              ? embeddingStatus.enabled
-                ? `embeddings · ${embeddingStatus.provider}/${embeddingStatus.model} · ${embeddingStatus.indexedChunks}/${embeddingStatus.totalChunks} indexed`
-                : 'embeddings off (fts only)'
+              ? `${
+                  embeddingStatus.enabled
+                    ? `embeddings · ${embeddingStatus.provider}/${embeddingStatus.model} · ${embeddingStatus.indexedChunks}/${embeddingStatus.totalChunks} indexed`
+                    : 'embeddings off (fts only)'
+                } · ${
+                  embeddingStatus.rerank?.enabled
+                    ? `rerank ${embeddingStatus.rerank.provider}/${embeddingStatus.rerank.model}`
+                    : 'rerank off'
+                }`
               : 'embeddings unknown'
             : 'offline · local fts only (pair for vector/hybrid)'}
         </Text>

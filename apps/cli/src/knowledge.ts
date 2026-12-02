@@ -147,8 +147,11 @@ export async function knowledgeCommand(
     const workspaceId = flagValue(args, '--workspace');
     const status = await getEmbeddingStatus(baseUrl, workspaceId);
     const hint = status.hint ? `  hint=${status.hint}` : '';
+    const rerank = status.rerank
+      ? `  rerank=${status.rerank.enabled ? `${status.rerank.provider}/${status.rerank.model}` : 'off'}`
+      : '';
     process.stdout.write(
-      `embeddings  provider=${status.provider}  model=${status.model}  dims=${status.dims}  enabled=${status.enabled}  chunks=${status.indexedChunks}/${status.totalChunks}${hint}\n`
+      `embeddings  provider=${status.provider}  model=${status.model}  dims=${status.dims}  enabled=${status.enabled}  chunks=${status.indexedChunks}/${status.totalChunks}${hint}${rerank}\n`
     );
     return;
   }

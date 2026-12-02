@@ -79,6 +79,8 @@ export const knowledgeHitSchema = z.object({
   rank: z.number(),
   /** Relevance score (higher is better) for vector / hybrid hits. */
   score: z.number().optional(),
+  /** Cross-encoder score when a second-stage reranker ran (higher is better). */
+  rerankScore: z.number().optional(),
   /** Retrieval path that produced this hit. */
   source: knowledgeSearchModeSchema.optional(),
 });

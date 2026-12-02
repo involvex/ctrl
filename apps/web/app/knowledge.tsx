@@ -158,10 +158,13 @@ export default function KnowledgeScreen() {
           () => null
         );
         if (embed) {
+          const rerankBit = embed.rerank?.enabled
+            ? `rerank ${embed.rerank.provider}/${embed.rerank.model}`
+            : 'rerank off';
           setEmbeddingLine(
             embed.enabled
-              ? `embeddings · ${embed.provider} · ${embed.indexedChunks}/${embed.totalChunks} indexed · dim ${embed.dims}`
-              : 'embeddings · off'
+              ? `embeddings · ${embed.provider} · ${embed.indexedChunks}/${embed.totalChunks} indexed · dim ${embed.dims} · ${rerankBit}`
+              : `embeddings · off · ${rerankBit}`
           );
         }
         if (searchMode !== 'fts') {
@@ -218,10 +221,13 @@ export default function KnowledgeScreen() {
           connected.workspace.id
         ).catch(() => null);
         if (!cancelled && embed) {
+          const rerankBit = embed.rerank?.enabled
+            ? `rerank ${embed.rerank.provider}/${embed.rerank.model}`
+            : 'rerank off';
           setEmbeddingLine(
             embed.enabled
-              ? `embeddings · ${embed.provider} · ${embed.indexedChunks}/${embed.totalChunks} indexed · dim ${embed.dims}`
-              : 'embeddings · off'
+              ? `embeddings · ${embed.provider} · ${embed.indexedChunks}/${embed.totalChunks} indexed · dim ${embed.dims} · ${rerankBit}`
+              : `embeddings · off · ${rerankBit}`
           );
           setSearchMode('hybrid');
         }

@@ -34,6 +34,7 @@ import {
   createLitertLmSidecarFromEnv,
   createLlamaSidecarFromEnv,
   createProviderRuntime,
+  createRerankerFromEnv,
   listHfModelCatalog,
   probeOpenAiModels,
   type LitertLmSidecar,
@@ -299,6 +300,10 @@ export async function startServer(): Promise<StartedGateway> {
     process.env,
     providerRuntime.getConfig()
   );
+  const reranker = createRerankerFromEnv(
+    process.env,
+    providerRuntime.getConfig()
+  );
   const sandboxRoot = resolveSandboxRoot();
   const dataDir = resolveDataDir();
   const mcpPath = mcpPersistPath(dataDir);
@@ -481,6 +486,11 @@ export async function startServer(): Promise<StartedGateway> {
   process.stderr.write(
     `[ctrl-a] embeddings ${
       embedder ? `${embedder.id} (${embedder.model}, ${embedder.dims}d)` : 'off'
+    }\n`
+  );
+  process.stderr.write(
+    `[ctrl-a] rerank ${
+      reranker ? `${reranker.id} (${reranker.model})` : 'off'
     }\n`
   );
   process.stderr.write(`[ctrl-a] tools ${registry.listNames().join(', ')}\n`);
@@ -793,6 +803,11 @@ export async function startServer(): Promise<StartedGateway> {
             ...(embedder
               ? {}
               : { hint: 'Set CTRL_EMBEDDINGS=hash|openai|llama|litert' }),
+            rerank: {
+              enabled: Boolean(reranker),
+              provider: reranker?.id ?? 'off',
+              model: reranker?.model ?? 'none',
+            },
           });
         }
 
@@ -825,6 +840,7 @@ export async function startServer(): Promise<StartedGateway> {
                 {
                   ...(input.mode ? { mode: input.mode } : {}),
                   limit: input.limit ?? 8,
+                  reranker,
                 }
               );
               merged.push(...items);
@@ -867,6 +883,7 @@ export async function startServer(): Promise<StartedGateway> {
               {
                 ...(input.mode ? { mode: input.mode } : {}),
                 limit: input.limit ?? 8,
+                reranker,
               }
             );
             return json(req, {
@@ -949,7 +966,7 @@ export async function startServer(): Promise<StartedGateway> {
                   embedder,
                   workspaceId,
                   query,
-                  { limit: 6 }
+                  { limit: 6, reranker }
                 )
               : [];
           return json(
