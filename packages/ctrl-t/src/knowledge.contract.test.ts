@@ -195,6 +195,9 @@ describe('contract: knowledge + memory', () => {
     expect(status.enabled).toBe(true);
     expect(status.indexedChunks).toBeGreaterThan(0);
     expect(status.indexedChunks).toBe(status.totalChunks);
+    // Default gateway leaves second-stage rerank off (no live cross-encoder in CI).
+    expect(status.rerank?.enabled).toBe(false);
+    expect(status.rerank?.provider).toBe('off');
 
     const vector = await searchKnowledge(
       baseUrl(),

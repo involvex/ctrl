@@ -2,7 +2,7 @@
 
 Living backlog for `@involvex/ctrl`. Historical phase notes stay in [docs/Plan.md](docs/Plan.md). Operator soak stays in [docs/soak-v0.md](docs/soak-v0.md).
 
-Root `package.json` is still `0.2.0` (Release workflow syncs from the tag). Desktop packaging is still `0.0.1` in-repo until a tag cut. Published on `origin`: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`. Optional `v0.2.1` remains soak-gated.
+Root `package.json` is still `0.2.0` (Release workflow syncs from the tag). Desktop packaging is still `0.0.1` in-repo until a tag cut. Published on `origin`: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`. Optional `v0.8.0` (semantic rerank) recipe ready, not pushed. Optional `v0.2.1` remains soak-gated.
 
 ## Now
 
@@ -17,7 +17,6 @@ _(empty)_
 - [ ] Rust `agentd` (Plan phase 9 / §11) — process manager → pairing/auth → storage; agent loop only with a reason; contract tests stay Bun.
 - [ ] Monetization — sponsors in [docs/funding.md](docs/funding.md); needs an explicit product decision before any billing code.
 - [ ] Extract `ctrl-space`, `ctrl-l`, `ctrl-comma` — only when a second caller needs shared UI tokens, logging, or config.
-- [ ] Semantic reranking — hybrid search is RRF only; left out of Plan slice 11 on purpose.
 - [ ] Non-MVP from Plan §10 — WhatsApp, plugin marketplace, multi-agent orchestration, inbound internet exposure, automatic skill generation, full OpenAI compatibility, separate vector database.
 
 ## Operator (not agent work)
@@ -49,3 +48,4 @@ _(empty)_
 - [x] Known-good fetch of `llama-server` / `litert-lm` (pinned URL + sha256; skip when CTRL_*_BIN set)
 - [x] CLI leftovers — `ctrl-f5 restart`, knowledge search/reindex/status, Discord/Slack channel add + usage
 - [x] Phone multi-path `.litertlm` catalog (replace-to-switch; one engine; no phone GGUF)
+- [x] Semantic reranking — optional cross-encoder second stage after RRF (`CTRL_RERANK`; default off)

@@ -14,8 +14,9 @@
    - `off` — no vectors; keyword search only.
      Configuration is env-only: `CTRL_EMBEDDINGS`, `CTRL_EMBEDDINGS_MODEL`, `CTRL_EMBEDDINGS_DIM`, `CTRL_EMBEDDINGS_BASE_URL`, `CTRL_EMBEDDINGS_API_KEY`.
 4. **Hybrid fusion via RRF.** `knowledgeSearchInputSchema.mode` selects `fts | vector | hybrid`. Hybrid runs both retrievers and fuses with reciprocal rank fusion (`k = 60`), which needs no score calibration between `bm25` and cosine. Default is `hybrid` when an embedder exists, else `fts`.
-5. **Embed on ingest, repair on demand.** Uploads embed chunks inline; an embedding failure is logged and leaves chunks unembedded instead of failing the upload. `POST /api/v1/workspaces/:id/knowledge/reindex` (`force`, `limit`) backfills or re-embeds; `GET /api/v1/embeddings` reports provider/model and `indexedChunks / totalChunks`.
-6. **Hits stay backward compatible.** `knowledgeHitSchema` keeps `rank` (lower is better) and adds optional `score` (higher is better) and `source`. FTS hits set `source: 'fts'` and no score.
+5. **Optional second-stage rerank.** After RRF (or vector-only retrieval), an optional cross-encoder may reorder the candidate window. RRF stays the fusion step. Configure with `CTRL_RERANK` (`off` default | `llama` | `litert` | `http`); Cohere-style `POST /v1/rerank`. Explicit `mode: fts` never reranks. Failures degrade to the pre-rerank order. Hits may carry optional `rerankScore`; `source` stays `fts | vector | hybrid`.
+6. **Embed on ingest, repair on demand.** Uploads embed chunks inline; an embedding failure is logged and leaves chunks unembedded instead of failing the upload. `POST /api/v1/workspaces/:id/knowledge/reindex` (`force`, `limit`) backfills or re-embeds; `GET /api/v1/embeddings` reports provider/model, `indexedChunks / totalChunks`, and optional `rerank` status.
+7. **Hits stay backward compatible.** `knowledgeHitSchema` keeps `rank` (lower is better) and adds optional `score` (higher is better) and `source`. FTS hits set `source: 'fts'` and no score.
 
 **Consequences:**
 

@@ -91,11 +91,18 @@ export {
   embeddingProviderIdSchema,
   embeddingConfigSchema,
   embeddingStatusSchema,
+  rerankProviderIdSchema,
+  rerankStatusSchema,
   type EmbeddingProviderId,
   type EmbeddingConfig,
   type EmbeddingStatus,
   type EmbeddingContext,
   type Embedder,
+  type RerankProviderId,
+  type RerankStatus,
+  type RerankResult,
+  type RerankContext,
+  type Reranker,
 } from './embeddings';
 
 export {

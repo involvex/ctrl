@@ -2346,9 +2346,15 @@ export function App() {
           <div className="host-row">
             <span className="meta">
               {embeddingStatus
-                ? embeddingStatus.enabled
-                  ? `${embeddingStatus.provider}/${embeddingStatus.model} · ${embeddingStatus.indexedChunks}/${embeddingStatus.totalChunks} indexed`
-                  : 'embeddings off (fts only)'
+                ? `${
+                    embeddingStatus.enabled
+                      ? `${embeddingStatus.provider}/${embeddingStatus.model} · ${embeddingStatus.indexedChunks}/${embeddingStatus.totalChunks} indexed`
+                      : 'embeddings off (fts only)'
+                  } · ${
+                    embeddingStatus.rerank?.enabled
+                      ? `rerank ${embeddingStatus.rerank.provider}/${embeddingStatus.rerank.model}`
+                      : 'rerank off'
+                  }`
                 : 'embeddings unknown'}
             </span>
             <button

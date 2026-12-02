@@ -369,3 +369,8 @@ Typen für Rust aus dem Schema (`typify`, `progenitor`).
     - Model setup lists local files; tap switches active path and unloads a different loaded engine; Load still explicit.
     - `policyRequestForSource` loosens non-E2B RAM floor; chat `generate` re-reads active source.
     - Still parked: Rust `agentd`, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).
+35. Semantic reranking (v0.8.0 — done this slice):
+    - Optional second-stage cross-encoder after hybrid RRF / vector retrieval (`CTRL_RERANK=off|llama|litert|http`; default off).
+    - Cohere-style `POST /v1/rerank`; failures degrade to prior order; explicit `mode: fts` never reranks.
+    - `GET /api/v1/embeddings` reports `rerank`; desktop/mobile/web status line; hit `rerankScore`.
+    - Still parked: Rust `agentd`, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).

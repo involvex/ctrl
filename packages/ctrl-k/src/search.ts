@@ -3,11 +3,14 @@ import {
   type Embedder,
   type KnowledgeHit,
   type KnowledgeSearchMode,
+  type Reranker,
 } from '@involvex/ctrl-s';
 import type { KnowledgeStore, StoredVector } from '@involvex/ctrl-z';
 import { HnswIndex } from './ann';
 
 const RRF_K = 60;
+/** Cap each passage sent to a cross-encoder. */
+const RERANK_PASSAGE_CHARS = 1500;
 
 function getAnnConfig() {
   return {
@@ -37,6 +40,8 @@ export type KnowledgeSearchOptions = {
   limit?: number;
   /** Candidates pulled from each retriever before fusion. */
   candidateLimit?: number;
+  /** Optional second-stage cross-encoder (hybrid / vector only). */
+  reranker?: Reranker | null;
 };
 
 /**
@@ -214,10 +219,84 @@ async function vectorHits(
 }
 
 /**
+ * Reorder a candidate window with a cross-encoder when configured.
+ * Failures and empty passages leave the prior order intact.
+ * Explicit FTS mode never reaches this path.
+ */
+async function applyRerank(
+  knowledge: KnowledgeStore,
+  workspaceId: string,
+  query: string,
+  hits: KnowledgeHit[],
+  limit: number,
+  reranker: Reranker | null | undefined
+): Promise<KnowledgeHit[]> {
+  if (!reranker || hits.length === 0) {
+    return hits.slice(0, limit);
+  }
+
+  const passages = knowledge.listChunkContents(
+    workspaceId,
+    hits.map((hit) => hit.chunkId),
+    { maxChars: RERANK_PASSAGE_CHARS }
+  );
+  const documents = hits.map((hit) => passages.get(hit.chunkId) ?? hit.snippet);
+
+  let ranked: Array<{ index: number; score: number }>;
+  try {
+    ranked = await reranker.rerank(query, documents, {
+      topN: Math.min(limit, documents.length),
+    });
+  } catch (err) {
+    process.stderr.write(
+      `[ctrl-k] rerank failed: ${
+        err instanceof Error ? err.message : String(err)
+      }\n`
+    );
+    return hits.slice(0, limit);
+  }
+
+  if (ranked.length === 0) {
+    return hits.slice(0, limit);
+  }
+
+  const seen = new Set<number>();
+  const ordered: KnowledgeHit[] = [];
+  for (const entry of ranked) {
+    if (
+      entry.index < 0 ||
+      entry.index >= hits.length ||
+      seen.has(entry.index)
+    ) {
+      continue;
+    }
+    seen.add(entry.index);
+    const hit = hits[entry.index]!;
+    ordered.push(
+      knowledgeHitSchema.parse({
+        ...hit,
+        rank: -entry.score,
+        score: hit.score,
+        rerankScore: entry.score,
+      })
+    );
+  }
+  // Preserve relative prior order for docs the model omitted.
+  for (let i = 0; i < hits.length; i++) {
+    if (seen.has(i)) {
+      continue;
+    }
+    ordered.push(hits[i]!);
+  }
+  return ordered.slice(0, limit);
+}
+
+/**
  * FTS, vector or reciprocal-rank-fusion search over personal knowledge.
  *
  * `hybrid` (default when an embedder is present) fuses bm25 and cosine
  * rankings so exact keywords and paraphrases both surface.
+ * Optional `reranker` reorders the candidate window (hybrid / vector only).
  */
 export async function searchKnowledgeHybrid(
   knowledge: KnowledgeStore,
@@ -233,19 +312,22 @@ export async function searchKnowledgeHybrid(
     return [];
   }
   const requested = opts.mode ?? (embedder ? 'hybrid' : 'fts');
+  const reranker = opts.reranker ?? null;
 
+  // Explicit FTS (or no embedder) never calls a cross-encoder.
   if (requested === 'fts' || !embedder) {
     return knowledge.searchKnowledge(workspaceId, trimmed, limit);
   }
 
   if (requested === 'vector') {
-    return vectorHits(
+    const hits = await vectorHits(
       knowledge,
       embedder,
       workspaceId,
       trimmed,
       candidateLimit
-    ).then((hits) => hits.slice(0, limit));
+    );
+    return applyRerank(knowledge, workspaceId, trimmed, hits, limit, reranker);
   }
 
   const fts = knowledge.searchKnowledge(workspaceId, trimmed, candidateLimit);
@@ -280,14 +362,26 @@ export async function searchKnowledgeHybrid(
   fts.forEach((hit, index) => fuse(hit, index));
   vector.forEach((hit, index) => fuse(hit, index));
 
-  return topK([...fused.values()], limit, (entry) => entry.score).map(
-    ({ hit, score }) =>
-      knowledgeHitSchema.parse({
-        ...hit,
-        rank: -score,
-        score,
-        source: 'hybrid',
-      })
+  const fusedHits = topK(
+    [...fused.values()],
+    candidateLimit,
+    (entry) => entry.score
+  ).map(({ hit, score }) =>
+    knowledgeHitSchema.parse({
+      ...hit,
+      rank: -score,
+      score,
+      source: 'hybrid',
+    })
+  );
+
+  return applyRerank(
+    knowledge,
+    workspaceId,
+    trimmed,
+    fusedHits,
+    limit,
+    reranker
   );
 }
 

@@ -67,3 +67,8 @@ export {
   type HashEmbedderConfig,
   type OpenAiCompatibleEmbedderConfig,
 } from './embedders';
+export {
+  createRerankerFromEnv,
+  HttpReranker,
+  type HttpRerankerConfig,
+} from './rerankers';
