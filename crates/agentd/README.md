@@ -26,13 +26,17 @@ cargo run -p agentd -- hold
 Healthy:
 
 ```json
-{"state":"running","pid":1234,"healthUrl":"http://127.0.0.1:8080/healthz"}
+{
+  "state": "running",
+  "pid": 1234,
+  "healthUrl": "http://127.0.0.1:8080/healthz"
+}
 ```
 
 Failed (non-zero exit):
 
 ```json
-{"state":"failed","error":"..."}
+{ "state": "failed", "error": "..." }
 ```
 
 ## Verify
