@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.2 — 2026-12-03
+
+- feat(agentd): add loopback pairing and bearer auth (#47) (2343037)
+
 ## v0.8.1 — 2026-12-03
 
 - feat(release): add bun run release script (266f868)
