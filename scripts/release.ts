@@ -139,9 +139,9 @@ export function bumpVersion(
   if (!m) {
     throw new Error(`invalid current version: ${current}`);
   }
-  let major = Number(m[1]);
-  let minor = Number(m[2]);
-  let patch = Number(m[3]);
+  const major = Number(m[1]);
+  const minor = Number(m[2]);
+  const patch = Number(m[3]);
   const pre = m[4];
 
   switch (increment) {
@@ -410,6 +410,9 @@ function main(): void {
     ? fs.readFileSync(CHANGELOG_PATH, 'utf8')
     : null;
   fs.writeFileSync(CHANGELOG_PATH, prependChangelog(existing, section));
+  // Keep CI validate (`bun fmt --check`) green on the generated changelog.
+  run('bun', ['fmt', CHANGELOG_PATH]);
+  run('bun', ['fmt', '--check', CHANGELOG_PATH]);
 
   const versionArgs = [args.increment, '--no-git-tag-version'];
   if (args.preid) {

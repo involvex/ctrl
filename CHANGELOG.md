@@ -6,4 +6,3 @@
 - fix(agentd): format README for bun validate (d8433a7)
 - feat(agentd): add process supervisor sidecar (e7e9e15)
 - docs(release): mark v0.8.0 published on origin (e2976b8)
-
