@@ -98,6 +98,17 @@ bun test
 bun run test:contracts
 ```
 
+### Release
+
+```bash
+# Preview next patch + changelog (default increment: patch)
+bun run release --dry-run
+
+# Bump, write CHANGELOG.md, commit, tag vX.Y.Z, push (triggers Release workflow)
+bun run release
+bun run release minor --yes
+```
+
 ### Documentation
 
 ```bash
@@ -271,5 +282,6 @@ See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Process-manager slice of Rust `
 - Packages `ctrl-space`, `ctrl-l`, and `ctrl-comma` are named in the plan but not on disk yet.
 - Soak rows 1–6 in `docs/soak-v0.md` are hardware-only; optional `v0.2.1` stays soak-gated and is independent of feature tags.
 - Rust `crates/agentd` is the Plan §11 process supervisor (std-only); verify with `cargo test -p agentd`. Bun gateway remains production.
+- Cut releases with `bun run release` (default patch): changelog + commit + `v*` tag push triggers Release workflow; preview with `--dry-run`.
 
 For detailed architecture and phase information, consult the docs in the `docs/` directory. When in doubt about patterns, look at existing code in similar packages for conventions.

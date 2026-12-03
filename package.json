@@ -15,6 +15,7 @@
     "dev:android": "bun run --filter @involvex/ctrl-mobile android",
     "dev:gateway": "bun run ./packages/ctrl-a/src/server.ts",
     "gateway:free": "bun run scripts/free-gateway-port.ts",
+    "release": "bun run ./scripts/release.ts",
     "dev:desktop": "bun run --filter @involvex/ctrl-desktop dev",
     "dev:cli": "bun run --filter @involvex/ctrl-f5 start",
     "build": "bun run build:packages && bun run build:apps",

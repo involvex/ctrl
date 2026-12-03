@@ -50,11 +50,22 @@ See [SECURITY.md](../SECURITY.md) for reporting and operator hardening notes.
 
 Workflow: [`.github/workflows/release.yml`](../.github/workflows/release.yml)
 
-Push a version tag to publish a GitHub Release with Windows x64 artifacts:
+Preferred: run the release script on a clean `main` (defaults to **patch** via `bun pm version`):
+
+```bash
+bun run release --dry-run          # preview next version + changelog
+bun run release                    # patch (confirm, then commit/tag/push)
+bun run release minor --yes
+bun run release 0.9.0 --message "ctrl %s — ship notes"
+```
+
+Script: [`scripts/release.ts`](../scripts/release.ts). It aligns root `package.json` to the latest `v*` tag (`bun pm version from-git`), writes [`CHANGELOG.md`](../CHANGELOG.md), bumps with `bun pm version <inc> --no-git-tag-version`, syncs desktop/cli/`ctrl-a` versions, commits, annotated-tags `vX.Y.Z`, and pushes commit + tag (which triggers Release).
+
+Manual tag (same trigger):
 
 ```bash
 # after commits are on main
-git tag v0.1.0
+git tag -a v0.1.0 -m "ctrl v0.1.0"
 git push origin v0.1.0
 ```
 
