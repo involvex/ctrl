@@ -374,3 +374,8 @@ Typen für Rust aus dem Schema (`typify`, `progenitor`).
     - Cohere-style `POST /v1/rerank`; failures degrade to prior order; explicit `mode: fts` never reranks.
     - `GET /api/v1/embeddings` reports `rerank`; desktop/mobile/web status line; hit `rerankScore`.
     - Still parked: Rust `agentd`, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).
+36. Rust `agentd` opt-in LAN bind (done this slice):
+    - `agentd serve --host 0.0.0.0` (or `CTRL_AGENTD_HOST`); default remains `127.0.0.1`.
+    - LAN bind refused without `CTRL_GATEWAY_TOKEN`; pairing `urls` list LAN IPv4 (ctrl-a preference order) when bound widely.
+    - Public `/healthz` + pairing; bearer on other routes. No client/CLI switchover — Bun `ctrl-a` stays production LAN.
+    - Still parked: `CTRL_AGENTD_BIN` sidecar wire-up, storage layer, agent loop, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).
