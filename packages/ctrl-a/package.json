@@ -1,6 +1,6 @@
 {
   "name": "@involvex/ctrl-a",
-  "version": "0.0.1",
+  "version": "0.8.1",
   "private": true,
   "description": "Gateway daemon — Agent & All",
   "type": "module",

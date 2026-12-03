@@ -1,6 +1,6 @@
 {
   "name": "@involvex/ctrl-f5",
-  "version": "0.0.1",
+  "version": "0.8.1",
   "description": "ctrl-f5 — headless CLI client for @involvex/ctrl-a",
   "type": "module",
   "bin": {

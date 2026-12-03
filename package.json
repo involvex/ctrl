@@ -1,6 +1,6 @@
 {
   "name": "@involvex/ctrl",
-  "version": "0.2.0",
+  "version": "0.8.1",
   "private": true,
   "description": "involvex/ctrl monorepo — local agent platform",
   "workspaces": [

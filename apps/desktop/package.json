@@ -1,6 +1,6 @@
 {
   "name": "@involvex/ctrl-desktop",
-  "version": "0.0.1",
+  "version": "0.8.1",
   "private": true,
   "description": "Electron desktop shell for @involvex/ctrl",
   "author": "involvex",
