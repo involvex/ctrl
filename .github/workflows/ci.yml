@@ -66,6 +66,15 @@ jobs:
       - name: Mobile unit tests
         run: bun test apps/mobile/src/device
 
+  agentd:
+    name: agentd
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - name: cargo test -p agentd
+        run: cargo test -p agentd
+
   desktop-package-win:
     name: desktop-package-win
     runs-on: windows-latest
@@ -110,6 +119,7 @@ jobs:
       - contract-tests
       - mobile-check
       - desktop-package-win
+      - agentd
     steps:
       - name: Check job results
         run: |
@@ -118,8 +128,10 @@ jobs:
           echo "contract-tests=${{ needs.contract-tests.result }}"
           echo "mobile-check=${{ needs.mobile-check.result }}"
           echo "desktop-package-win=${{ needs.desktop-package-win.result }}"
+          echo "agentd=${{ needs.agentd.result }}"
           test "${{ needs.validate.result }}" = "success"
           test "${{ needs.build-packages.result }}" = "success"
           test "${{ needs.contract-tests.result }}" = "success"
           test "${{ needs.mobile-check.result }}" = "success"
           test "${{ needs.desktop-package-win.result }}" = "success"
+          test "${{ needs.agentd.result }}" = "success"
