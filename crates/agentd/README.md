@@ -56,7 +56,7 @@ Failed (non-zero exit):
 | `POST` | `/api/v1/pairing/ack` | public (optional `{ "label" }`)                                    |
 | other  |                       | `401` when `CTRL_GATEWAY_TOKEN` set and bearer/query token missing |
 
-`urls`: loopback `http://127.0.0.1:<port>` when bound to `127.0.0.1`; LAN IPv4 URLs (same preference order as `ctrl-a` `listLanGatewayUrls`) when bound to `0.0.0.0`.
+`urls`: loopback `http://127.0.0.1:<port>` when bound to `127.0.0.1`; LAN IPv4 URLs (UDP-route probes + ctrl-a preference scoring) when bound to `0.0.0.0`.
 
 LAN bind without a token is refused at startup.
 

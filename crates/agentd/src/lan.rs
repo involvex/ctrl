@@ -1,8 +1,9 @@
-//! LAN IPv4 discovery for pairing URLs (mirrors `packages/ctrl-a/src/lan.ts`).
+//! LAN IPv4 discovery for pairing URLs (mirrors `packages/ctrl-a/src/lan.ts` scoring).
 //!
-//! Std-only: Unix `getifaddrs`, Windows `GetAdaptersInfo`.
+//! Std-only: discover local IPv4 via UDP connect probes (no raw FFI).
 
 use std::cmp::Ordering;
+use std::net::{IpAddr, UdpSocket};
 
 /// Interface names that usually are not phone-reachable Wi‑Fi / Ethernet.
 fn demote_iface(name: &str) -> bool {
@@ -105,204 +106,41 @@ pub fn is_lan_bind_host(host: &str) -> bool {
     h == "0.0.0.0" || h.eq_ignore_ascii_case("::")
 }
 
-#[cfg(unix)]
+/// Local IPv4 via UDP connect probes (default-route source address).
+///
+/// Interface names are unavailable without FFI; use a neutral label so demote
+/// scoring still applies by IP class only.
 fn collect_iface_ipv4() -> Vec<(String, String)> {
-    use std::ffi::CStr;
-    use std::net::Ipv4Addr;
-    use std::ptr;
-
-    type c_char = std::os::raw::c_char;
-    type c_int = std::os::raw::c_int;
-    type c_uint = std::os::raw::c_uint;
-
-    #[repr(C)]
-    struct IfAddrs {
-        ifa_next: *mut IfAddrs,
-        ifa_name: *mut c_char,
-        ifa_flags: c_uint,
-        ifa_addr: *mut SockAddr,
-        _ifa_netmask: *mut SockAddr,
-        _ifa_ifu: *mut SockAddr,
-        _ifa_data: *mut std::ffi::c_void,
-    }
-
-    #[repr(C)]
-    struct SockAddr {
-        // Linux: sa_family at 0. BSD/macOS: sa_len then sa_family.
-        // We only read family via helpers below.
-        data: [u8; 16],
-    }
-
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd"
-    ))]
-    fn family_of(sa: &SockAddr) -> u16 {
-        sa.data[1] as u16
-    }
-
-    #[cfg(not(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd"
-    )))]
-    fn family_of(sa: &SockAddr) -> u16 {
-        u16::from_ne_bytes([sa.data[0], sa.data[1]])
-    }
-
-    #[cfg(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd"
-    ))]
-    fn ipv4_of(sa: &SockAddr) -> Option<Ipv4Addr> {
-        // sockaddr_in: sin_len(1) sin_family(1) sin_port(2) sin_addr(4)
-        let octets = [sa.data[4], sa.data[5], sa.data[6], sa.data[7]];
-        Some(Ipv4Addr::from(octets))
-    }
-
-    #[cfg(not(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd"
-    )))]
-    fn ipv4_of(sa: &SockAddr) -> Option<Ipv4Addr> {
-        // Linux sockaddr_in: sin_family(2) sin_port(2) sin_addr(4)
-        let octets = [sa.data[4], sa.data[5], sa.data[6], sa.data[7]];
-        Some(Ipv4Addr::from(octets))
-    }
-
-    const AF_INET: u16 = 2;
-
-    extern "C" {
-        fn getifaddrs(ifap: *mut *mut IfAddrs) -> c_int;
-        fn freeifaddrs(ifa: *mut IfAddrs);
-    }
-
-    let mut list: *mut IfAddrs = ptr::null_mut();
-    let rc = unsafe { getifaddrs(&mut list) };
-    if rc != 0 || list.is_null() {
-        return Vec::new();
-    }
-
+    // Private-range + public probes surface the outbound source IP for each path.
+    const PROBES: &[&str] = &[
+        "192.168.0.1:9",
+        "10.0.0.1:9",
+        "172.16.0.1:9",
+        "1.1.1.1:9",
+    ];
     let mut out = Vec::new();
-    let mut cur = list;
-    while !cur.is_null() {
-        unsafe {
-            let node = &*cur;
-            if !node.ifa_addr.is_null() && !node.ifa_name.is_null() {
-                let sa = &*node.ifa_addr;
-                if family_of(sa) == AF_INET {
-                    if let Some(ip) = ipv4_of(sa) {
-                        let name = CStr::from_ptr(node.ifa_name)
-                            .to_string_lossy()
-                            .into_owned();
-                        out.push((ip.to_string(), name));
-                    }
-                }
-            }
-            cur = node.ifa_next;
+    for dest in PROBES {
+        let Ok(sock) = UdpSocket::bind("0.0.0.0:0") else {
+            continue;
+        };
+        if sock.connect(dest).is_err() {
+            continue;
         }
-    }
-    unsafe { freeifaddrs(list) };
-    out
-}
-
-#[cfg(windows)]
-fn collect_iface_ipv4() -> Vec<(String, String)> {
-    use std::ptr;
-
-    const MAX_ADAPTER_NAME_LENGTH: usize = 256;
-    const MAX_ADAPTER_DESCRIPTION_LENGTH: usize = 128;
-    const MAX_ADAPTER_ADDRESS_LENGTH: usize = 8;
-    const ERROR_BUFFER_OVERFLOW: u32 = 111;
-    const ERROR_SUCCESS: u32 = 0;
-
-    #[repr(C)]
-    struct IpAddrString {
-        next: *mut IpAddrString,
-        ip_address: [u8; 16],
-        ip_mask: [u8; 16],
-        context: u32,
-    }
-
-    #[repr(C)]
-    struct IpAdapterInfo {
-        next: *mut IpAdapterInfo,
-        combo_index: u32,
-        adapter_name: [u8; MAX_ADAPTER_NAME_LENGTH + 4],
-        description: [u8; MAX_ADAPTER_DESCRIPTION_LENGTH + 4],
-        address_length: u32,
-        address: [u8; MAX_ADAPTER_ADDRESS_LENGTH],
-        index: u32,
-        type_: u32,
-        dhcp_enabled: u32,
-        current_ip_address: *mut IpAddrString,
-        ip_address_list: IpAddrString,
-        gateway_list: IpAddrString,
-        dhcp_server: IpAddrString,
-        have_wins: i32,
-        primary_wins_server: IpAddrString,
-        secondary_wins_server: IpAddrString,
-        lease_obtained: i64,
-        lease_expires: i64,
-    }
-
-    #[link(name = "iphlpapi")]
-    extern "system" {
-        fn GetAdaptersInfo(adapter_info: *mut u8, size_pointer: *mut u32) -> u32;
-    }
-
-    unsafe fn cstr_from_fixed(buf: &[u8]) -> String {
-        let end = buf.iter().position(|&b| b == 0).unwrap_or(buf.len());
-        String::from_utf8_lossy(&buf[..end]).into_owned()
-    }
-
-    let mut size: u32 = 0;
-    let first = unsafe { GetAdaptersInfo(ptr::null_mut(), &mut size) };
-    if first != ERROR_BUFFER_OVERFLOW || size == 0 {
-        return Vec::new();
-    }
-
-    let mut buf = vec![0u8; size as usize];
-    let rc = unsafe { GetAdaptersInfo(buf.as_mut_ptr(), &mut size) };
-    if rc != ERROR_SUCCESS {
-        return Vec::new();
-    }
-
-    let mut out = Vec::new();
-    let mut cur = buf.as_mut_ptr() as *mut IpAdapterInfo;
-    while !cur.is_null() {
-        unsafe {
-            let adapter = &*cur;
-            let name = cstr_from_fixed(&adapter.description);
-            let mut ip_node = &adapter.ip_address_list as *const IpAddrString;
-            while !ip_node.is_null() {
-                let node = &*ip_node;
-                let ip = cstr_from_fixed(&node.ip_address);
-                if !ip.is_empty() && ip != "0.0.0.0" {
-                    out.push((ip, name.clone()));
-                }
-                ip_node = node.next;
-            }
-            cur = adapter.next;
+        let Ok(local) = sock.local_addr() else {
+            continue;
+        };
+        let IpAddr::V4(v4) = local.ip() else {
+            continue;
+        };
+        if v4.is_loopback() || v4.is_unspecified() || v4.is_link_local() {
+            continue;
+        }
+        let ip = v4.to_string();
+        if !out.iter().any(|(existing, _)| existing == &ip) {
+            out.push((ip, "route".to_string()));
         }
     }
     out
-}
-
-#[cfg(not(any(unix, windows)))]
-fn collect_iface_ipv4() -> Vec<(String, String)> {
-    Vec::new()
 }
 
 #[cfg(test)]
