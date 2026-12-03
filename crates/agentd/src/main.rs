@@ -1,6 +1,9 @@
-//! `agentd` CLI — process supervisor + loopback pairing/auth (Plan §11 slices 1–2).
+//! `agentd` CLI — process supervisor + pairing/auth (Plan §11 slices 1–2).
 
-use agentd::{parse_run_args, run_fixture_http, run_hold, run_serve, supervise_run, ServeOpts};
+use agentd::{
+    parse_run_args, parse_serve_args, run_fixture_http, run_hold, run_serve, supervise_run,
+    ServeOpts,
+};
 use std::env;
 use std::process;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,9 +13,12 @@ fn usage() -> ! {
     eprintln!(
         "usage:
   agentd run --bin <path> [--arg <arg>]... --health-url <url> [--health-timeout-ms 30000]
-  agentd serve [--port <n>]
+  agentd serve [--host 127.0.0.1|0.0.0.0] [--port <n>]
   agentd fixture-http [--port <n>]
-  agentd hold"
+  agentd hold
+
+  Default serve host is 127.0.0.1 (or CTRL_AGENTD_HOST).
+  LAN bind 0.0.0.0 requires CTRL_GATEWAY_TOKEN. Bun ctrl-a remains production."
     );
     process::exit(2);
 }
@@ -88,29 +94,16 @@ fn main() {
             process::exit(code);
         }
         "serve" => {
-            let mut port: u16 = 0;
-            let mut i = 0;
-            while i < argv.len() {
-                match argv[i].as_str() {
-                    "--port" => {
-                        i += 1;
-                        port = argv
-                            .get(i)
-                            .and_then(|s| s.parse().ok())
-                            .unwrap_or_else(|| {
-                                eprintln!("[agentd] --port requires a u16");
-                                process::exit(2);
-                            });
-                    }
-                    other => {
-                        eprintln!("[agentd] unknown serve flag: {other}");
-                        usage();
-                    }
+            let cli = match parse_serve_args(&argv) {
+                Ok(o) => o,
+                Err(e) => {
+                    eprintln!("[agentd] {e}");
+                    usage();
                 }
-                i += 1;
-            }
+            };
             let opts = ServeOpts {
-                port,
+                host: cli.host,
+                port: cli.port,
                 token: None,
                 bound_out: None,
             };

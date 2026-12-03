@@ -8,15 +8,26 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-fn spawn_serve(token: Option<String>) -> (Arc<AtomicBool>, u16, thread::JoinHandle<Result<(), String>>) {
+fn spawn_serve(
+    token: Option<String>,
+) -> (Arc<AtomicBool>, u16, thread::JoinHandle<Result<(), String>>) {
+    spawn_serve_on("127.0.0.1", token)
+}
+
+fn spawn_serve_on(
+    host: &str,
+    token: Option<String>,
+) -> (Arc<AtomicBool>, u16, thread::JoinHandle<Result<(), String>>) {
     let stop = Arc::new(AtomicBool::new(false));
     let stop_t = Arc::clone(&stop);
     let port_slot = Arc::new(std::sync::Mutex::new(0u16));
     let port_t = Arc::clone(&port_slot);
+    let host = host.to_string();
 
     let handle = thread::spawn(move || {
         run_serve(
             ServeOpts {
+                host,
                 port: 0,
                 token: Some(token),
                 bound_out: Some(port_t),
@@ -199,6 +210,62 @@ fn pairing_ack_then_status_shows_last_ack() {
     assert!(pb.contains("\"label\":\"contract-phone\""), "{pb}");
     assert!(pb.contains("\"at\":"), "{pb}");
     assert!(!pb.contains("\"lastAck\":null"), "{pb}");
+
+    stop.store(true, Ordering::SeqCst);
+    let _ = handle.join();
+}
+
+#[test]
+fn lan_bind_without_token_refused() {
+    let stop = Arc::new(AtomicBool::new(false));
+    let err = run_serve(
+        ServeOpts {
+            host: "0.0.0.0".into(),
+            port: 0,
+            token: Some(None),
+            bound_out: None,
+        },
+        stop,
+    )
+    .expect_err("LAN without token must fail");
+    assert!(
+        err.contains("CTRL_GATEWAY_TOKEN") || err.contains("LAN bind"),
+        "{err}"
+    );
+}
+
+#[test]
+fn lan_bind_with_token_lists_lan_urls_not_loopback_only() {
+    let (stop, port, handle) = spawn_serve_on("0.0.0.0", Some("lan-secret".into()));
+
+    let pairing = http_raw(
+        port,
+        "GET /api/v1/pairing HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+    )
+    .expect("pairing");
+    assert!(status_line(&pairing).contains("200"), "{pairing}");
+    let pb = body_after_headers(&pairing);
+    assert!(pb.contains("\"required\":true"), "{pb}");
+    // LAN mode never advertises loopback-only URL list.
+    assert!(
+        !pb.contains(&format!("\"urls\":[\"http://127.0.0.1:{port}\"]")),
+        "expected LAN urls (or empty), not loopback-only: {pb}"
+    );
+    assert!(pb.contains("\"urls\":["), "{pb}");
+
+    let denied = http_raw(
+        port,
+        "GET /api/v1/workspaces HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+    )
+    .expect("denied");
+    assert!(status_line(&denied).contains("401"), "{denied}");
+
+    let health = http_raw(
+        port,
+        "GET /healthz HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+    )
+    .expect("health");
+    assert!(status_line(&health).contains("200"), "{health}");
 
     stop.store(true, Ordering::SeqCst);
     let _ = handle.join();

@@ -1,9 +1,11 @@
-//! Loopback pairing / auth HTTP surface (Plan §11 step 2).
+//! Pairing / auth HTTP surface (Plan §11 step 2).
 //!
-//! Binds `127.0.0.1` only. Bun `ctrl-a` remains the production gateway.
+//! Default bind is `127.0.0.1`. Opt-in LAN bind is `0.0.0.0` (requires token).
+//! Bun `ctrl-a` remains the production gateway.
 
 use crate::auth::{gateway_token_from_env, is_authorized, is_public_path};
 use crate::escape_json;
+use crate::lan::{is_lan_bind_host, pairing_urls};
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -13,6 +15,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const PREFIX: &str = "[agentd]";
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+const DEFAULT_HOST: &str = "127.0.0.1";
 
 #[derive(Debug, Clone, Default)]
 struct LastAck {
@@ -28,6 +31,8 @@ struct PairingState {
 /// Options for `agentd serve`.
 #[derive(Debug, Clone)]
 pub struct ServeOpts {
+    /// Bind host; default `127.0.0.1`. Use `0.0.0.0` for explicit LAN.
+    pub host: String,
     /// Bind port; `0` = ephemeral.
     pub port: u16,
     /// Override token (tests). When `None`, read `CTRL_GATEWAY_TOKEN`.
@@ -39,6 +44,7 @@ pub struct ServeOpts {
 impl Default for ServeOpts {
     fn default() -> Self {
         Self {
+            host: DEFAULT_HOST.to_string(),
             port: 0,
             token: None,
             bound_out: None,
@@ -46,9 +52,30 @@ impl Default for ServeOpts {
     }
 }
 
-/// Bind loopback, print bound port on stdout, serve until `stop`.
+/// Bind, print bound port on stdout, serve until `stop`.
+///
+/// LAN bind (`0.0.0.0`) requires a gateway token (`CTRL_GATEWAY_TOKEN` or
+/// `ServeOpts.token`).
 pub fn run_serve(opts: ServeOpts, stop: Arc<AtomicBool>) -> Result<(), String> {
-    let listener = TcpListener::bind(("127.0.0.1", opts.port)).map_err(|e| e.to_string())?;
+    let host = if opts.host.trim().is_empty() {
+        DEFAULT_HOST.to_string()
+    } else {
+        opts.host.trim().to_string()
+    };
+    let lan_bound = is_lan_bind_host(&host);
+
+    let expected = match opts.token {
+        Some(t) => t,
+        None => gateway_token_from_env(),
+    };
+
+    if lan_bound && expected.is_none() {
+        return Err(
+            "LAN bind (0.0.0.0) requires CTRL_GATEWAY_TOKEN (or ServeOpts.token)".into(),
+        );
+    }
+
+    let listener = TcpListener::bind((host.as_str(), opts.port)).map_err(|e| e.to_string())?;
     listener
         .set_nonblocking(true)
         .map_err(|e| e.to_string())?;
@@ -58,13 +85,8 @@ pub fn run_serve(opts: ServeOpts, stop: Arc<AtomicBool>) -> Result<(), String> {
         *slot.lock().map_err(|e| e.to_string())? = port;
     }
 
-    let expected = match opts.token {
-        Some(t) => t,
-        None => gateway_token_from_env(),
-    };
-
     eprintln!(
-        "{PREFIX} serve 127.0.0.1:{port} · auth {}",
+        "{PREFIX} serve {host}:{port} · auth {}",
         if expected.is_some() {
             "token-required"
         } else {
@@ -82,7 +104,7 @@ pub fn run_serve(opts: ServeOpts, stop: Arc<AtomicBool>) -> Result<(), String> {
                 let _ = stream.set_nonblocking(false);
                 let expected = expected.clone();
                 let state = Arc::clone(&state);
-                let _ = handle_client(&mut stream, port, expected.as_deref(), &state);
+                let _ = handle_client(&mut stream, port, lan_bound, expected.as_deref(), &state);
                 let _ = stream.shutdown(Shutdown::Both);
             }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
@@ -97,6 +119,7 @@ pub fn run_serve(opts: ServeOpts, stop: Arc<AtomicBool>) -> Result<(), String> {
 fn handle_client(
     stream: &mut TcpStream,
     port: u16,
+    lan_bound: bool,
     expected: Option<&str>,
     state: &Mutex<PairingState>,
 ) -> Result<(), String> {
@@ -119,7 +142,7 @@ fn handle_client(
             write_json(stream, 200, &body)
         }
         ("GET", "/api/v1/pairing") => {
-            let body = pairing_status_json(port, expected.is_some(), state);
+            let body = pairing_status_json(port, lan_bound, expected.is_some(), state);
             write_json(stream, 200, &body)
         }
         ("POST", "/api/v1/pairing/ack") => {
@@ -171,19 +194,29 @@ fn handle_client(
     }
 }
 
-fn pairing_status_json(port: u16, required: bool, state: &Mutex<PairingState>) -> String {
+fn pairing_status_json(
+    port: u16,
+    lan_bound: bool,
+    required: bool,
+    state: &Mutex<PairingState>,
+) -> String {
     let last = state
         .lock()
         .ok()
         .and_then(|g| g.last_ack.clone())
         .map(|a| last_ack_json(&a))
         .unwrap_or_else(|| "null".to_string());
-    let url = format!("http://127.0.0.1:{port}");
+    let urls = pairing_urls(lan_bound, port);
+    let urls_json = urls
+        .iter()
+        .map(|u| format!("\"{}\"", escape_json(u)))
+        .collect::<Vec<_>>()
+        .join(",");
     format!(
-        r#"{{"required":{},"port":{},"urls":["{}"],"lastAck":{}}}"#,
+        r#"{{"required":{},"port":{},"urls":[{}],"lastAck":{}}}"#,
         if required { "true" } else { "false" },
         port,
-        escape_json(&url),
+        urls_json,
         last
     )
 }

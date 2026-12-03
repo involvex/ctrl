@@ -1,13 +1,17 @@
-//! Process supervisor + loopback pairing/auth HTTP (Plan §11 slices 1–2).
+//! Process supervisor + pairing/auth HTTP (Plan §11 slices 1–2).
 //!
-//! No crates.io dependencies — std only.
+//! No crates.io dependencies — std only. Bun `ctrl-a` remains production.
 
 mod auth;
+mod lan;
 mod serve;
 
 pub use auth::{
     extract_request_token, gateway_token_from_env, gateway_token_from_map, is_authorized,
     is_public_path,
+};
+pub use lan::{
+    is_lan_bind_host, list_lan_addresses, list_lan_gateway_urls, pairing_urls, score_lan_entry,
 };
 pub use serve::{run_serve, ServeOpts};
 
@@ -453,6 +457,66 @@ pub fn run_hold(stop: Arc<AtomicBool>) {
     }
 }
 
+/// Parsed `agentd serve` host/port (token always from env unless tests set `ServeOpts.token`).
+#[derive(Debug, Clone)]
+pub struct ServeCliOpts {
+    pub host: String,
+    pub port: u16,
+}
+
+pub fn parse_serve_args(args: &[String]) -> Result<ServeCliOpts, String> {
+    let mut host: Option<String> = None;
+    let mut port: u16 = 0;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--host" => {
+                i += 1;
+                let v = args
+                    .get(i)
+                    .ok_or("--host requires a value")?
+                    .trim()
+                    .to_string();
+                if v.is_empty() {
+                    return Err("--host requires a non-empty value".into());
+                }
+                if v != "127.0.0.1" && v != "0.0.0.0" {
+                    return Err(format!(
+                        "unsupported --host {v} (allowed: 127.0.0.1, 0.0.0.0)"
+                    ));
+                }
+                host = Some(v);
+            }
+            "--port" => {
+                i += 1;
+                let v = args.get(i).ok_or("--port requires a value")?;
+                port = v
+                    .parse::<u16>()
+                    .map_err(|_| format!("invalid --port: {v}"))?;
+            }
+            other => return Err(format!("unknown serve flag: {other}")),
+        }
+        i += 1;
+    }
+
+    let host = host
+        .or_else(|| {
+            std::env::var("CTRL_AGENTD_HOST")
+                .ok()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+        })
+        .unwrap_or_else(|| "127.0.0.1".to_string());
+
+    if host != "127.0.0.1" && host != "0.0.0.0" {
+        return Err(format!(
+            "unsupported CTRL_AGENTD_HOST / host {host} (allowed: 127.0.0.1, 0.0.0.0)"
+        ));
+    }
+
+    Ok(ServeCliOpts { host, port })
+}
+
 pub fn parse_run_args(args: &[String]) -> Result<RunOpts, String> {
     let mut bin: Option<String> = None;
     let mut child_args: Vec<String> = Vec::new();
@@ -534,5 +598,31 @@ mod unit_tests {
         assert!(s.contains("\"state\":\"running\""));
         assert!(s.contains("\"pid\":42"));
         assert!(s.contains("\"healthUrl\":\"http://127.0.0.1:1/healthz\""));
+    }
+
+    #[test]
+    fn parse_serve_host_and_port() {
+        let loopback = parse_serve_args(&[
+            "--host".into(),
+            "127.0.0.1".into(),
+            "--port".into(),
+            "0".into(),
+        ])
+        .unwrap();
+        assert_eq!(loopback.host, "127.0.0.1");
+        assert_eq!(loopback.port, 0);
+
+        let lan = parse_serve_args(&[
+            "--host".into(),
+            "0.0.0.0".into(),
+            "--port".into(),
+            "7331".into(),
+        ])
+        .unwrap();
+        assert_eq!(lan.host, "0.0.0.0");
+        assert_eq!(lan.port, 7331);
+
+        let err = parse_serve_args(&["--host".into(), "192.168.1.1".into()]).unwrap_err();
+        assert!(err.contains("unsupported"), "{err}");
     }
 }
