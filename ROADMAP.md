@@ -14,7 +14,9 @@ _(empty)_
 
 ## Later
 
-- [ ] Rust `agentd` (Plan phase 9 / §11) — process manager → pairing/auth → storage; agent loop only with a reason; contract tests stay Bun.
+- [ ] Rust `agentd` pairing / auth / LAN (Plan §11 step 2) — after process manager.
+- [ ] Optional `CTRL_AGENTD_BIN` wire-up for llama/litert sidecars (default off; Bun `LocalOpenAiSidecar` stays production).
+- [ ] Rust `agentd` storage layer — only after schema freeze; agent loop only with a clear reason; contract tests stay Bun.
 - [ ] Monetization — sponsors in [docs/funding.md](docs/funding.md); needs an explicit product decision before any billing code.
 - [ ] Extract `ctrl-space`, `ctrl-l`, `ctrl-comma` — only when a second caller needs shared UI tokens, logging, or config.
 - [ ] Non-MVP from Plan §10 — WhatsApp, plugin marketplace, multi-agent orchestration, inbound internet exposure, automatic skill generation, full OpenAI compatibility, separate vector database.
@@ -50,3 +52,4 @@ _(empty)_
 - [x] CLI leftovers — `ctrl-f5 restart`, knowledge search/reindex/status, Discord/Slack channel add + usage
 - [x] Phone multi-path `.litertlm` catalog (replace-to-switch; one engine; no phone GGUF)
 - [x] Semantic reranking — optional cross-encoder second stage after RRF (`CTRL_RERANK`; default off)
+- [x] Rust `agentd` process manager — spawn, loopback HTTP health, status JSON, stop; Bun gateway unchanged (`cargo test -p agentd`)

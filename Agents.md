@@ -254,7 +254,7 @@ Key environment variables (see full list in codebase):
 
 ## Current work
 
-See [ROADMAP.md](ROADMAP.md). `## Now` is empty. `v0.8.0` is cut (semantic rerank); soak rows 1–6 stay operator hardware; pick from Later for new code.
+See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Process-manager slice of Rust `agentd` is Done; next Later item is pairing/auth/LAN. Soak rows 1–6 stay operator hardware.
 
 ## Learned preferences
 
@@ -270,5 +270,6 @@ See [ROADMAP.md](ROADMAP.md). `## Now` is empty. `v0.8.0` is cut (semantic reran
 - Knowledge hybrid search keeps RRF; optional cross-encoder via `CTRL_RERANK` (default off).
 - Packages `ctrl-space`, `ctrl-l`, and `ctrl-comma` are named in the plan but not on disk yet.
 - Soak rows 1–6 in `docs/soak-v0.md` are hardware-only; optional `v0.2.1` stays soak-gated and is independent of feature tags.
+- Rust `crates/agentd` is the Plan §11 process supervisor (std-only); verify with `cargo test -p agentd`. Bun gateway remains production.
 
 For detailed architecture and phase information, consult the docs in the `docs/` directory. When in doubt about patterns, look at existing code in similar packages for conventions.
