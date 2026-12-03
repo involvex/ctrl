@@ -1,6 +1,6 @@
-//! `agentd` CLI — process supervisor sidecar (Plan §11 slice 1).
+//! `agentd` CLI — process supervisor + loopback pairing/auth (Plan §11 slices 1–2).
 
-use agentd::{parse_run_args, run_fixture_http, run_hold, supervise_run};
+use agentd::{parse_run_args, run_fixture_http, run_hold, run_serve, supervise_run, ServeOpts};
 use std::env;
 use std::process;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,6 +10,7 @@ fn usage() -> ! {
     eprintln!(
         "usage:
   agentd run --bin <path> [--arg <arg>]... --health-url <url> [--health-timeout-ms 30000]
+  agentd serve [--port <n>]
   agentd fixture-http [--port <n>]
   agentd hold"
     );
@@ -85,6 +86,38 @@ fn main() {
             };
             let code = supervise_run(&opts, &mut std::io::stdout(), stop);
             process::exit(code);
+        }
+        "serve" => {
+            let mut port: u16 = 0;
+            let mut i = 0;
+            while i < argv.len() {
+                match argv[i].as_str() {
+                    "--port" => {
+                        i += 1;
+                        port = argv
+                            .get(i)
+                            .and_then(|s| s.parse().ok())
+                            .unwrap_or_else(|| {
+                                eprintln!("[agentd] --port requires a u16");
+                                process::exit(2);
+                            });
+                    }
+                    other => {
+                        eprintln!("[agentd] unknown serve flag: {other}");
+                        usage();
+                    }
+                }
+                i += 1;
+            }
+            let opts = ServeOpts {
+                port,
+                token: None,
+                bound_out: None,
+            };
+            if let Err(e) = run_serve(opts, stop) {
+                eprintln!("[agentd] serve error: {e}");
+                process::exit(1);
+            }
         }
         "fixture-http" => {
             let mut port: u16 = 0;

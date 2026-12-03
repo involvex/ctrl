@@ -14,7 +14,7 @@ _(empty)_
 
 ## Later
 
-- [ ] Rust `agentd` pairing / auth / LAN (Plan §11 step 2) — after process manager.
+- [ ] Rust `agentd` LAN bind (`0.0.0.0`) — after loopback pairing/auth; production LAN stays on `ctrl-a`.
 - [ ] Optional `CTRL_AGENTD_BIN` wire-up for llama/litert sidecars (default off; Bun `LocalOpenAiSidecar` stays production).
 - [ ] Rust `agentd` storage layer — only after schema freeze; agent loop only with a clear reason; contract tests stay Bun.
 - [ ] Monetization — sponsors in [docs/funding.md](docs/funding.md); needs an explicit product decision before any billing code.
@@ -53,3 +53,4 @@ _(empty)_
 - [x] Phone multi-path `.litertlm` catalog (replace-to-switch; one engine; no phone GGUF)
 - [x] Semantic reranking — optional cross-encoder second stage after RRF (`CTRL_RERANK`; default off)
 - [x] Rust `agentd` process manager — spawn, loopback HTTP health, status JSON, stop; Bun gateway unchanged (`cargo test -p agentd`)
+- [x] Rust `agentd` loopback pairing / bearer auth — `serve` on `127.0.0.1`; mirrors `ctrl-a` public pairing paths + `CTRL_GATEWAY_TOKEN`; Bun gateway remains production

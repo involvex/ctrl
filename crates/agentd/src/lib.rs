@@ -1,6 +1,15 @@
-//! Process supervisor for local HTTP-health children (Plan §11 slice 1).
+//! Process supervisor + loopback pairing/auth HTTP (Plan §11 slices 1–2).
 //!
 //! No crates.io dependencies — std only.
+
+mod auth;
+mod serve;
+
+pub use auth::{
+    extract_request_token, gateway_token_from_env, gateway_token_from_map, is_authorized,
+    is_public_path,
+};
+pub use serve::{run_serve, ServeOpts};
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
@@ -108,7 +117,7 @@ pub fn status_failed_json(error: &str) -> String {
     )
 }
 
-fn escape_json(s: &str) -> String {
+pub(crate) fn escape_json(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
         match c {
