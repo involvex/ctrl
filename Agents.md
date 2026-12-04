@@ -247,6 +247,7 @@ Key environment variables (see full list in codebase):
 - `CTRL_HOST`, `CTRL_PORT` - Gateway binding
 - `CTRL_TOKEN` - Gateway auth token
 - `CTRL_LLAMA_BIN` - Path to llama-server sidecar
+- `CTRL_AGENTD_BIN` - Optional path to Rust `agentd`; when set, llama/litert sidecars use `agentd run` (default unset = Bun direct spawn)
 - `CTRL_EMBEDDINGS` - Knowledge embedder: `hash` (default), `openai`, `llama`, `litert`, `off`
 - `CTRL_EMBEDDINGS_MODEL`, `CTRL_EMBEDDINGS_DIM`, `CTRL_EMBEDDINGS_BASE_URL`, `CTRL_EMBEDDINGS_API_KEY` - Embedder overrides
 - `CTRL_RERANK` - Knowledge second-stage rerank: `off` (default), `llama`, `litert`, `http`
@@ -265,7 +266,7 @@ Key environment variables (see full list in codebase):
 
 ## Current work
 
-See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Rust `agentd` process manager + pairing/auth + opt-in LAN bind are Done; next Later item is `CTRL_AGENTD_BIN` wire-up. Soak rows 1–6 stay operator hardware.
+See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Rust `agentd` process manager + pairing/auth + LAN bind + optional `CTRL_AGENTD_BIN` sidecar wire-up are Done; next Later item is storage layer (schema freeze). Soak rows 1–6 stay operator hardware.
 
 ## Learned preferences
 

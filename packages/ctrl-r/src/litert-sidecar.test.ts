@@ -16,4 +16,12 @@ describe('litert-lm sidecar env', () => {
     expect(sidecar?.getStatus().state).toBe('stopped');
     expect(sidecar?.getBaseUrl()).toBe('http://127.0.0.1:9379/v1');
   });
+
+  test('factory does not require CTRL_AGENTD_BIN (direct spawn remains default)', () => {
+    const sidecar = createLitertLmSidecarFromEnv({
+      CTRL_LITERT_LM_BIN: 'litert-lm',
+    });
+    expect(sidecar).not.toBeNull();
+    expect(sidecar?.getStatus().state).toBe('stopped');
+  });
 });
