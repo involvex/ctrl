@@ -379,3 +379,7 @@ Typen für Rust aus dem Schema (`typify`, `progenitor`).
     - LAN bind refused without `CTRL_GATEWAY_TOKEN`; pairing `urls` list LAN IPv4 (ctrl-a preference order) when bound widely.
     - Public `/healthz` + pairing; bearer on other routes. No client/CLI switchover — Bun `ctrl-a` stays production LAN.
     - Still parked: `CTRL_AGENTD_BIN` sidecar wire-up, storage layer, agent loop, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).
+37. Optional `CTRL_AGENTD_BIN` wire-up (done this slice):
+    - When `CTRL_AGENTD_BIN` is set, `LocalOpenAiSidecar` (llama / litert) spawns `agentd run --bin … --arg … --health-url http://127.0.0.1:<port>/v1/models`.
+    - Unset/empty keeps Bun direct `spawn` (production default). Status PID is the supervised child from agentd JSON.
+    - Still parked: storage layer, agent loop, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).

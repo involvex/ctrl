@@ -51,8 +51,13 @@ export {
 } from './litert-sidecar';
 export {
   LocalOpenAiSidecar,
+  buildAgentdRunArgs,
+  buildModelSidecarArgs,
+  parseAgentdStatusLine,
   probeOpenAiModels,
+  resolveAgentdBin,
   waitForOpenAi,
+  type AgentdStatusLine,
   type LocalOpenAiSidecarConfig,
   type LocalOpenAiSidecarStatus,
 } from './local-openai-sidecar';

@@ -17,4 +17,12 @@ describe('llama sidecar env', () => {
     expect(sidecar?.getStatus().state).toBe('stopped');
     expect(sidecar?.getBaseUrl()).toBe('http://127.0.0.1:9090/v1');
   });
+
+  test('factory does not require CTRL_AGENTD_BIN (direct spawn remains default)', () => {
+    const sidecar = createLlamaSidecarFromEnv({
+      CTRL_LLAMA_BIN: 'llama-server',
+    });
+    expect(sidecar).not.toBeNull();
+    expect(sidecar?.getStatus().state).toBe('stopped');
+  });
 });

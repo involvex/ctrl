@@ -66,6 +66,10 @@ LAN bind without a token is refused at startup.
 cargo test -p agentd
 ```
 
+## Optional Bun wire-up
+
+Set `CTRL_AGENTD_BIN` to this binary so `@involvex/ctrl-r` `LocalOpenAiSidecar` (llama / litert) spawns `agentd run --bin … --health-url http://127.0.0.1:<port>/v1/models` instead of direct `spawn`. Unset keeps Bun direct spawn (production default).
+
 ## Out of scope
 
-Client/desktop/CLI switchover to `agentd`, QR pairing UI, storage, agent loop, and wiring `CTRL_AGENTD_BIN` into llama/litert sidecars. Bun gateway remains production.
+Client/desktop/CLI switchover to `agentd`, QR pairing UI, storage, and agent loop. Bun gateway remains production.
