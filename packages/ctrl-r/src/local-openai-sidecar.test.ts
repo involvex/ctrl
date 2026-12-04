@@ -53,7 +53,14 @@ describe('CTRL_AGENTD_BIN helpers', () => {
     expect(
       buildAgentdRunArgs({
         modelBin: 'llama-server',
-        modelArgs: ['-m', 'model.gguf', '--host', '127.0.0.1', '--port', '8080'],
+        modelArgs: [
+          '-m',
+          'model.gguf',
+          '--host',
+          '127.0.0.1',
+          '--port',
+          '8080',
+        ],
         healthUrl: 'http://127.0.0.1:8080/v1/models',
         healthTimeoutMs: 30_000,
       })

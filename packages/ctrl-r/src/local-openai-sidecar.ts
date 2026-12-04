@@ -144,11 +144,7 @@ export class LocalOpenAiSidecar {
     }
     this.status = { state: 'starting' };
 
-    const modelArgs = buildModelSidecarArgs(
-      this.config,
-      this.host,
-      this.port
-    );
+    const modelArgs = buildModelSidecarArgs(this.config, this.host, this.port);
     const agentdBin = resolveAgentdBin();
     const baseUrl = this.getBaseUrl();
     const healthUrl = `${baseUrl.replace(/\/$/, '')}/models`;
