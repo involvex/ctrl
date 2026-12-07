@@ -480,12 +480,12 @@ export class KnowledgeStore {
     // Deduplicate while preserving first-seen order for stable IN lists.
     const unique: string[] = [];
     const seen = new Set<string>();
-    for (const id of chunkIds) {
-      if (seen.has(id)) {
+    for (const chunkId of chunkIds) {
+      if (seen.has(chunkId)) {
         continue;
       }
-      seen.add(id);
-      unique.push(id);
+      seen.add(chunkId);
+      unique.push(chunkId);
     }
     // Batch to stay under SQLite variable limits.
     const BATCH = 64;

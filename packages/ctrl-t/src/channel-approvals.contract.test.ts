@@ -79,6 +79,7 @@ describe('contract: channel inbound approvals', () => {
         void Bun.sleep(300).then(() => {
           clearTimeout(timeout);
           resolve(s);
+          return undefined;
         });
       }
     );

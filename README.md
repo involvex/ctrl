@@ -44,8 +44,8 @@ Desktop packaging outputs (`apps/desktop/release/`):
 | Artifact                             | Path                              |
 | ------------------------------------ | --------------------------------- |
 | Unpacked (recommended for daily use) | `win-unpacked/ctrl.exe`           |
-| Portable                             | `ctrl-0.0.1-win-x64-portable.exe` |
-| NSIS installer                       | `ctrl-0.0.1-win-x64-setup.exe`    |
+| Portable                             | `ctrl-0.9.0-win-x64-portable.exe` |
+| NSIS installer                       | `ctrl-0.9.0-win-x64-setup.exe`    |
 
 The packaged app embeds a compiled `ctrl-a` sidecar under `resources/`.
 

@@ -38,10 +38,29 @@ perf = "warn"
 "eqeqeq" = ["error", "smart"]
 "unicorn/prefer-node-protocol" = "error"
 "@typescript-eslint/no-explicit-any" = "off"
+# typeAware treats unresolved / boundary casts as any; keep these off with no-explicit-any
+"@typescript-eslint/no-unsafe-call" = "off"
+"@typescript-eslint/no-unsafe-member-access" = "off"
+"@typescript-eslint/no-unsafe-assignment" = "off"
+"@typescript-eslint/no-unsafe-argument" = "off"
+"@typescript-eslint/no-unsafe-return" = "off"
+"@typescript-eslint/no-unsafe-type-assertion" = "off"
 "import/no-unassigned-import" = "off"
+"import/no-named-as-default" = "off"
 "react/style-prop-object" = "off"
 "no-await-in-loop" = "off"
 "react-perf/jsx-no-new-array-as-prop" = "off"
 "react-perf/jsx-no-new-function-as-prop" = "off"
+"react-perf/jsx-no-new-object-as-prop" = "off"
+"react-perf/jsx-no-jsx-as-prop" = "off"
+# UI/event handlers use fire-and-forget .then without return values
+"promise/always-return" = "off"
 
+[[lint.overrides]]
+files = ["apps/cli/**"]
+rules = { "no-console" = "off" }
+
+[[lint.overrides]]
+files = ["**/*.test.ts", "**/*.test.tsx", "**/mock-bot.ts"]
+rules = { "@typescript-eslint/require-await" = "off", "require-await" = "off" }
 

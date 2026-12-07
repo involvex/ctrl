@@ -2,7 +2,7 @@
 
 Local-first agent platform: phone LiteRT and PC llama/litert-lm without requiring each other.
 
-Current workspace line: **0.2.0** (root `package.json`). The Release workflow syncs artifact names from the tag (`v0.8.0` → `ctrl-0.8.0-…`). Published tags on `origin`: **`v0.2.0`**, **`v0.3.0`**, **`v0.4.0`**, **`v0.5.0`** (APK incomplete), **`v0.5.1`**, **`v0.6.0`**, **`v0.7.0`**, **`v0.8.0`**. Soak rows 1–6 in [`soak-v0.md`](soak-v0.md) stay pending on hardware; cutting a feature tag does **not** mark them pass.
+Current workspace line: **0.9.0** (root `package.json`). The Release workflow syncs artifact names from the tag (`v0.9.0` → `ctrl-0.9.0-…`). Published tags on `origin`: **`v0.2.0`**, **`v0.3.0`**, **`v0.4.0`**, **`v0.5.0`** (APK incomplete), **`v0.5.1`**, **`v0.6.0`**, **`v0.7.0`**, **`v0.8.0`**, **`v0.8.1`**, **`v0.8.2`**, **`v0.9.0`**. Soak rows 1–6 in [`soak-v0.md`](soak-v0.md) stay pending on hardware; cutting a feature tag does **not** mark them pass.
 
 1. **Phone** — Install the APK → Model setup → download/import `.litertlm` into the catalog → pick active → Load → chat **On this phone** (PC optional). One resident engine (replace-to-switch); no phone GGUF runner.
 2. **Desktop** — Install the Windows build → Host → local models → detect / fetch → start → use → chat offline from cloud.
@@ -83,4 +83,40 @@ git checkout main
 git pull origin main
 git tag -a v0.8.0 -m "ctrl v0.8.0 — optional semantic rerank after hybrid RRF"
 git push origin v0.8.0
+```
+
+## Tag recipe — `v0.8.1` (agentd process manager) — published
+
+Already on `origin` at the agentd process-manager merge (#45) plus release script (#46). Ship story: Rust `crates/agentd` process supervisor (`agentd run`) spawns a child, loopback HTTP health, status JSON, stop; Bun gateway unchanged. Also ships `bun run release` for changelog + tag push. Soak rows 1–6 stay independent. Verify with `cargo test -p agentd`.
+
+```bash
+# on main, clean tree (already cut — keep for reference):
+git checkout main
+git pull origin main
+git tag -a v0.8.1 -m "ctrl v0.8.1 — agentd process supervisor + bun run release"
+git push origin v0.8.1
+```
+
+## Tag recipe — `v0.8.2` (agentd pairing / bearer) — published
+
+Already on `origin` at the agentd pairing merge (#47). Ship story: `agentd serve` on `127.0.0.1` with loopback pairing + bearer auth (`CTRL_GATEWAY_TOKEN`); mirrors `ctrl-a` public pairing paths. Bun gateway remains production. Soak rows 1–6 stay independent.
+
+```bash
+# on main, clean tree (already cut — keep for reference):
+git checkout main
+git pull origin main
+git tag -a v0.8.2 -m "ctrl v0.8.2 — agentd loopback pairing and bearer auth"
+git push origin v0.8.2
+```
+
+## Tag recipe — `v0.9.0` (agentd LAN + CTRL_AGENTD_BIN) — published
+
+Already on `origin` at the agentd LAN-bind merge (#48) plus `CTRL_AGENTD_BIN` wire-up (#49). Ship story: opt-in `agentd serve --host 0.0.0.0` (or `CTRL_AGENTD_HOST`) requires `CTRL_GATEWAY_TOKEN`; pairing lists LAN URLs; production LAN stays on `ctrl-a`. Optional `CTRL_AGENTD_BIN` makes Bun `LocalOpenAiSidecar` spawn `agentd run` for llama/litert (unset keeps direct spawn). Soak rows 1–6 stay independent. Release assets include `ctrl-0.9.0-android-release.apk` when the Release workflow finishes.
+
+```bash
+# on main, clean tree (already cut — keep for reference):
+git checkout main
+git pull origin main
+git tag -a v0.9.0 -m "ctrl v0.9.0 — agentd opt-in LAN bind + CTRL_AGENTD_BIN sidecar wire-up"
+git push origin v0.9.0
 ```

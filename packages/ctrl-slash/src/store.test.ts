@@ -100,6 +100,6 @@ describe('applySkillsToProfile', () => {
         builtin: false,
       },
     ]);
-    expect(next.toolNames.sort()).toEqual(['fs_read', 'shell']);
+    expect(next.toolNames.toSorted()).toEqual(['fs_read', 'shell']);
   });
 });

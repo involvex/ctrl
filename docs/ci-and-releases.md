@@ -9,6 +9,8 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
 | `validate`            | `bun run validate` (check + lint + fmt)                      |
 | `build-packages`      | Build `ctrl-s` / `ctrl-i` / `ctrl-a` / `ctrl-t` + CLI        |
 | `contract-tests`      | `bun run test:contracts` against ephemeral gateway           |
+| `mobile-check`        | Mobile typecheck + device unit tests                         |
+| `agentd`              | `cargo test -p agentd` (Rust process supervisor / serve)     |
 | `desktop-package-win` | Electron `win-unpacked` smoke package                        |
 | `CI`                  | Aggregate gate — **require this check** in branch protection |
 

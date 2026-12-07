@@ -50,7 +50,7 @@ describe('HttpReranker', () => {
     ]);
   });
 
-  test('non-2xx response throws', async () => {
+  test('non-2xx response throws', () => {
     const server = Bun.serve({
       port: 0,
       fetch: () => new Response('nope', { status: 503 }),
@@ -64,7 +64,7 @@ describe('HttpReranker', () => {
       baseUrl: `http://127.0.0.1:${server.port}/v1`,
       model: 'local',
     });
-    await expect(reranker.rerank('q', ['doc'])).rejects.toThrow(/503/);
+    return expect(reranker.rerank('q', ['doc'])).rejects.toThrow(/503/);
   });
 });
 

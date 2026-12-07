@@ -65,14 +65,14 @@ describe('discordAdapter', () => {
     await discordAdapter.stop('ch_discord');
   });
 
-  test('sendMessage rejects missing text', async () => {
-    await expect(
+  test('sendMessage rejects missing text', () => {
+    return expect(
       discordAdapter.sendMessage(channel({ token: 'x' }), 'c1', '')
     ).rejects.toThrow('missing text');
   });
 
-  test('token=fail simulates send failure', async () => {
-    await expect(
+  test('token=fail simulates send failure', () => {
+    return expect(
       discordAdapter.sendMessage(channel({ token: 'fail' }), 'c1', 'hi')
     ).rejects.toThrow('simulated send failure');
   });
