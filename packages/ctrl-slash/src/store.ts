@@ -41,7 +41,7 @@ function loadEnabledIds(statePath: string): Set<string> {
 function saveEnabledIds(statePath: string, enabled: Set<string>): void {
   const payload: PersistedSkillsState = {
     version: 1,
-    enabled: [...enabled].sort(),
+    enabled: [...enabled].toSorted(),
   };
   mkdirSync(path.dirname(statePath), { recursive: true });
   writeFileSync(statePath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
@@ -103,22 +103,22 @@ export class SkillStore {
         enabled: this.enabled.has(builtin.id),
       });
     }
-    let entries: string[] = [];
+    let entries: string[];
     try {
       entries = readdirSync(this.root);
     } catch {
       entries = [];
     }
-    for (const id of entries) {
-      if (byId.has(id)) {
+    for (const entryId of entries) {
+      if (byId.has(entryId)) {
         continue;
       }
-      const skill = readUserSkill(this.root, id);
+      const skill = readUserSkill(this.root, entryId);
       if (skill) {
-        byId.set(id, { ...skill, enabled: this.enabled.has(id) });
+        byId.set(entryId, { ...skill, enabled: this.enabled.has(entryId) });
       }
     }
-    return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+    return [...byId.values()].toSorted((a, b) => a.id.localeCompare(b.id));
   }
 
   get(id: string): SkillManifest | undefined {

@@ -127,8 +127,7 @@ export function saveBrain(state: BrainState): Promise<void> {
 export function listActiveMessages(state: BrainState): BrainMessage[] {
   return state.messages
     .filter((m) => m.conversationId === state.activeConversationId)
-    .slice()
-    .sort((a, b) => a.createdAt - b.createdAt);
+    .toSorted((a, b) => a.createdAt - b.createdAt);
 }
 
 export function appendLocalMessage(
@@ -211,7 +210,7 @@ export function setBrainPersona(
 }
 
 export function listConversations(state: BrainState): BrainConversation[] {
-  return state.conversations.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+  return state.conversations.toSorted((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export function createLocalConversation(

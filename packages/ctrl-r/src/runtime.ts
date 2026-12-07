@@ -260,14 +260,15 @@ export class ProviderRuntime {
     const providers = listProviderCatalog().map((entry) => {
       const configured = this.isConfigured(entry.id);
       const available = this.isAvailable(entry.id);
-      const descriptor: ProviderDescriptor = {
-        ...entry,
-        configured,
-        available,
-        ...(available
-          ? {}
-          : { unavailableReason: this.unavailableReason(entry.id) }),
-      };
+      const descriptor: ProviderDescriptor = Object.assign(
+        {},
+        entry,
+        {
+          configured,
+          available,
+        },
+        available ? {} : { unavailableReason: this.unavailableReason(entry.id) }
+      );
       return descriptor;
     });
 

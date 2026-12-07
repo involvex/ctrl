@@ -31,6 +31,7 @@ export class LiteRTProvider implements ModelProvider {
     _req: GenerateRequest,
     _ctx: ProviderContext = {}
   ): AsyncIterable<AgentEvent> {
+    await Promise.resolve();
     yield {
       type: 'run.failed',
       error: {

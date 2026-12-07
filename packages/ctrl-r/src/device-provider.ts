@@ -40,7 +40,7 @@ export class DevicePairProvider implements ModelProvider {
     ctx: ProviderContext = {}
   ): AsyncIterable<AgentEvent> {
     const lastUser = [...req.messages]
-      .reverse()
+      .toReversed()
       .find((m: ChatMessage) => m.role === 'user');
     const prompt = lastUser?.content ?? '';
 

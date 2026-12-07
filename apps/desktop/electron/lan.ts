@@ -47,6 +47,6 @@ export function listLanAddresses(): string[] {
     }
   }
   return [...scored]
-    .sort((a, b) => b.score - a.score || a.ip.localeCompare(b.ip))
+    .toSorted((a, b) => b.score - a.score || a.ip.localeCompare(b.ip))
     .map((row) => row.ip);
 }

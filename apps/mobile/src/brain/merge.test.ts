@@ -51,12 +51,10 @@ describe('brain merge', () => {
     ];
     const merged = mergeGatewayMessages(brain, convId, gateway);
     expect(merged.messages).toHaveLength(2);
-    expect(
-      merged.messages
-        .map((m) => m.id)
-        .slice()
-        .sort()
-    ).toEqual(['msg_gateway_1', 'msg_gateway_2']);
+    expect(merged.messages.map((m) => m.id).toSorted()).toEqual([
+      'msg_gateway_1',
+      'msg_gateway_2',
+    ]);
   });
 
   test('localMessagesToPush skips fingerprints already on host', () => {
