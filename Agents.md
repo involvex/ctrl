@@ -275,9 +275,9 @@ See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Rust `agentd` process manager +
 
 ## Learned workspace facts
 
-- Phases 0–8 and slices 10–35 are shipped; living backlog is `ROADMAP.md`.
-- Root version is still `0.2.0` in git; Release workflow syncs from the tag. Desktop packaging is still `0.0.1` until a tag cut.
-- Published tags on origin: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`, `v0.8.0`.
+- Phases 0–8 and slices 10–37 are shipped; living backlog is `ROADMAP.md`.
+- Root version is `0.9.0` in git; Release workflow syncs artifact names from the tag.
+- Published tags on origin: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`, `v0.8.0`, `v0.8.1`, `v0.8.2`, `v0.9.0`.
 - Phone LiteRT: app-owned multi-path `.litertlm` catalog + replace-to-switch; still one resident engine; no phone GGUF.
 - Knowledge hybrid search keeps RRF; optional cross-encoder via `CTRL_RERANK` (default off).
 - Packages `ctrl-space`, `ctrl-l`, and `ctrl-comma` are named in the plan but not on disk yet.
