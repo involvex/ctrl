@@ -87,7 +87,7 @@ describe('approval-broker', () => {
     expect(eventType(events[0])).toBe('approval.requested');
     expect(eventSource(events[0])).toBe('channel');
     expect(broker.resolve('apr_2', 'approved')).toBe(true);
-    await expect(pending).resolves.toBe('approved');
+    expect(await pending).toBe('approved');
     expect(events.some((e) => eventType(e) === 'approval.resolved')).toBe(true);
   });
 });

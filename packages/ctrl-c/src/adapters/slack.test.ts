@@ -69,14 +69,14 @@ describe('slackAdapter', () => {
     await slackAdapter.stop('ch_slack');
   });
 
-  test('sendMessage rejects missing text', async () => {
-    await expect(
+  test('sendMessage rejects missing text', () => {
+    return expect(
       slackAdapter.sendMessage(channel({ token: 'x' }), 'C1', '')
     ).rejects.toThrow('missing text');
   });
 
-  test('token=fail simulates send failure', async () => {
-    await expect(
+  test('token=fail simulates send failure', () => {
+    return expect(
       slackAdapter.sendMessage(channel({ token: 'fail' }), 'C1', 'hi')
     ).rejects.toThrow('simulated send failure');
   });

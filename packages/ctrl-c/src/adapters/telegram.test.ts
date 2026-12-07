@@ -25,14 +25,14 @@ describe('telegramAdapter', () => {
     await telegramAdapter.stop('ch_test');
   });
 
-  test('sendMessage rejects missing recipient', async () => {
-    await expect(
+  test('sendMessage rejects missing recipient', () => {
+    return expect(
       telegramAdapter.sendMessage(channel({ token: 'x' }), '', 'hi')
     ).rejects.toThrow('missing recipient');
   });
 
-  test('token=fail simulates send failure', async () => {
-    await expect(
+  test('token=fail simulates send failure', () => {
+    return expect(
       telegramAdapter.sendMessage(channel({ token: 'fail' }), '1', 'hi')
     ).rejects.toThrow('simulated send failure');
   });
