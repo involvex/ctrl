@@ -14,7 +14,7 @@ _(empty)_
 
 ## Later
 
-- [ ] Rust `agentd` storage layer — only after schema freeze; agent loop only with a clear reason; contract tests stay Bun.
+- [ ] Rust `agentd` storage writes / migrations / knowledge — schema v6 is frozen; agent loop only with a clear reason; contract tests stay Bun.
 - [ ] Monetization — sponsors in [docs/funding.md](docs/funding.md); needs an explicit product decision before any billing code.
 - [ ] Extract `ctrl-space`, `ctrl-l`, `ctrl-comma` — only when a second caller needs shared UI tokens, logging, or config.
 - [ ] Non-MVP from Plan §10 — WhatsApp, plugin marketplace, multi-agent orchestration, inbound internet exposure, automatic skill generation, full OpenAI compatibility, separate vector database.
@@ -57,3 +57,4 @@ _(empty)_
 - [x] Rust `agentd` loopback pairing / bearer auth — `serve` on `127.0.0.1`; mirrors `ctrl-a` public pairing paths + `CTRL_GATEWAY_TOKEN`; Bun gateway remains production
 - [x] Rust `agentd` opt-in LAN bind — `serve --host 0.0.0.0` (or `CTRL_AGENTD_HOST`); requires `CTRL_GATEWAY_TOKEN`; pairing lists LAN URLs; production LAN stays on `ctrl-a`
 - [x] Optional `CTRL_AGENTD_BIN` wire-up for llama/litert sidecars — Bun `LocalOpenAiSidecar` spawns `agentd run` when set; unset keeps direct spawn (production)
+- [x] Freeze `ctrl-z` schema v6 + Rust `agentd` read-only storage slice — `agentd db check --path`; Bun `ctrl-a` remains the only writer; contract tests stay Bun

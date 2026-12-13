@@ -383,3 +383,8 @@ Typen für Rust aus dem Schema (`typify`, `progenitor`).
     - When `CTRL_AGENTD_BIN` is set, `LocalOpenAiSidecar` (llama / litert) spawns `agentd run --bin … --arg … --health-url http://127.0.0.1:<port>/v1/models`.
     - Unset/empty keeps Bun direct `spawn` (production default). Status PID is the supervised child from agentd JSON.
     - Still parked: storage layer, agent loop, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).
+38. Schema freeze v6 + agentd read-only storage (done this slice):
+    - `ctrl-z` exports `SCHEMA_VERSION = 6` as frozen; bump only after explicit unfreeze on both Bun and Rust sides.
+    - `agentd db check --path <sqlite>` opens read-only (`rusqlite` bundled), refuses non-v6, lists workspaces (camelCase JSON).
+    - Bun `ctrl-a` remains the only writer; no HTTP storage routes; contract tests stay on Bun gateway.
+    - Still parked: storage writes/migrations/knowledge, agent loop, monetization, `ctrl-space` / `ctrl-l` / `ctrl-comma`. Living order: [ROADMAP.md](../ROADMAP.md).
