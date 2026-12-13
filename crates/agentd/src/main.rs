@@ -1,10 +1,11 @@
-//! `agentd` CLI — process supervisor + pairing/auth (Plan §11 slices 1–2).
+//! `agentd` CLI — process supervisor + pairing/auth + read-only db check (Plan §11).
 
 use agentd::{
-    parse_run_args, parse_serve_args, run_fixture_http, run_hold, run_serve, supervise_run,
-    ServeOpts,
+    check_db, db_check_json, parse_db_check_args, parse_run_args, parse_serve_args,
+    run_fixture_http, run_hold, run_serve, supervise_run, ServeOpts,
 };
 use std::env;
+use std::io::Write;
 use std::process;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -14,11 +15,14 @@ fn usage() -> ! {
         "usage:
   agentd run --bin <path> [--arg <arg>]... --health-url <url> [--health-timeout-ms 30000]
   agentd serve [--host 127.0.0.1|0.0.0.0] [--port <n>]
+  agentd db check --path <sqlite>
   agentd fixture-http [--port <n>]
   agentd hold
 
   Default serve host is 127.0.0.1 (or CTRL_AGENTD_HOST).
-  LAN bind 0.0.0.0 requires CTRL_GATEWAY_TOKEN. Bun ctrl-a remains production."
+  LAN bind 0.0.0.0 requires CTRL_GATEWAY_TOKEN.
+  db check opens the gateway SQLite file read-only (frozen schema v6).
+  Bun ctrl-a remains the production writer."
     );
     process::exit(2);
 }
@@ -137,6 +141,25 @@ fn main() {
             if let Err(e) = run_fixture_http(port, stop) {
                 eprintln!("[agentd] fixture-http error: {e}");
                 process::exit(1);
+            }
+        }
+        "db" => {
+            let path = match parse_db_check_args(&argv) {
+                Ok(p) => p,
+                Err(e) => {
+                    eprintln!("[agentd] {e}");
+                    usage();
+                }
+            };
+            match check_db(&path) {
+                Ok(result) => {
+                    let mut out = std::io::stdout();
+                    let _ = writeln!(out, "{}", db_check_json(&result));
+                }
+                Err(e) => {
+                    eprintln!("[agentd] {e}");
+                    process::exit(1);
+                }
             }
         }
         "hold" => {

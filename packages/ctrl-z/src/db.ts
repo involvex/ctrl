@@ -2,7 +2,11 @@ import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
-const SCHEMA_VERSION = 6;
+/**
+ * Frozen gateway SQLite schema version (Plan §11 / agentd storage).
+ * Do not bump without an explicit unfreeze + matching agentd `FROZEN_SCHEMA_VERSION`.
+ */
+export const SCHEMA_VERSION = 6;
 
 export type CtrlDb = Database;
 

@@ -1,10 +1,12 @@
-//! Process supervisor + pairing/auth HTTP (Plan §11 slices 1–2).
+//! Process supervisor + pairing/auth HTTP + read-only SQLite check (Plan §11).
 //!
-//! No crates.io dependencies — std only. Bun `ctrl-a` remains production.
+//! Process/pairing stay std-only. Storage uses `rusqlite` (bundled).
+//! Bun `ctrl-a` remains the production writer.
 
 mod auth;
 mod lan;
 mod serve;
+mod store;
 
 pub use auth::{
     extract_request_token, gateway_token_from_env, gateway_token_from_map, is_authorized,
@@ -14,6 +16,10 @@ pub use lan::{
     is_lan_bind_host, list_lan_addresses, list_lan_gateway_urls, pairing_urls, score_lan_entry,
 };
 pub use serve::{run_serve, ServeOpts};
+pub use store::{
+    check_db, db_check_json, parse_db_check_args, DbCheckResult, WorkspaceRow,
+    FROZEN_SCHEMA_VERSION,
+};
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};

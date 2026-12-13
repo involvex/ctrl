@@ -1,4 +1,4 @@
-export { openDatabase, type CtrlDb } from './db';
+export { openDatabase, SCHEMA_VERSION, type CtrlDb } from './db';
 export { Store } from './store';
 export {
   KnowledgeStore,

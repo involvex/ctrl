@@ -266,7 +266,7 @@ Key environment variables (see full list in codebase):
 
 ## Current work
 
-See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Rust `agentd` process manager + pairing/auth + LAN bind + optional `CTRL_AGENTD_BIN` sidecar wire-up are Done; next Later item is storage layer (schema freeze). Soak rows 1–6 stay operator hardware.
+See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Schema v6 is frozen; `agentd db check` read-only storage slice is Done. Next Later item is agentd storage writes / migrations / knowledge (Bun remains the writer). Soak rows 1–6 stay operator hardware.
 
 ## Learned preferences
 
@@ -275,14 +275,14 @@ See [ROADMAP.md](ROADMAP.md). `## Now` is empty. Rust `agentd` process manager +
 
 ## Learned workspace facts
 
-- Phases 0–8 and slices 10–37 are shipped; living backlog is `ROADMAP.md`.
+- Phases 0–8 and slices 10–38 are shipped; living backlog is `ROADMAP.md`.
 - Root version is `0.9.0` in git; Release workflow syncs artifact names from the tag.
 - Published tags on origin: `v0.2.0`, `v0.3.0`, `v0.4.0`, `v0.5.0` (APK incomplete), `v0.5.1`, `v0.6.0`, `v0.7.0`, `v0.8.0`, `v0.8.1`, `v0.8.2`, `v0.9.0`.
 - Phone LiteRT: app-owned multi-path `.litertlm` catalog + replace-to-switch; still one resident engine; no phone GGUF.
 - Knowledge hybrid search keeps RRF; optional cross-encoder via `CTRL_RERANK` (default off).
 - Packages `ctrl-space`, `ctrl-l`, and `ctrl-comma` are named in the plan but not on disk yet.
 - Soak rows 1–6 in `docs/soak-v0.md` are hardware-only; optional `v0.2.1` stays soak-gated and is independent of feature tags.
-- Rust `crates/agentd` is Plan §11 process supervisor + `serve` pairing/bearer with opt-in `--host 0.0.0.0` (token required; std-only); verify with `cargo test -p agentd`. Bun gateway remains production.
+- `ctrl-z` schema v6 is frozen (`SCHEMA_VERSION`); `agentd` has `db check --path` (read-only `rusqlite` bundled) plus process supervisor + `serve` pairing/bearer with opt-in LAN; verify with `cargo test -p agentd`. Bun gateway remains production writer.
 - Cut releases with `bun run release` (default patch): changelog + commit + `v*` tag push triggers Release workflow; preview with `--dry-run`.
 
 For detailed architecture and phase information, consult the docs in the `docs/` directory. When in doubt about patterns, look at existing code in similar packages for conventions.
