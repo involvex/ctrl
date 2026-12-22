@@ -23,7 +23,7 @@
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
-    "@types/react": "~19.3.3",
-    "typescript": "^7.0.2"
+    "@types/react": "~19.3.4",
+    "typescript": "^7.1.2"
   }
 }
